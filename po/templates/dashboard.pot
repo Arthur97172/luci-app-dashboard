@@ -197,6 +197,10 @@ msgctxt "dashboard"
 msgid "IP address copied"
 msgstr ""
 
+msgctxt "dashboard"
+msgid "ISP IPv4"
+msgstr ""
+
 
 msgctxt "dashboard"
 msgid "Limit %s · Used %s"

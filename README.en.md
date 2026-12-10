@@ -69,6 +69,7 @@ Uninstalling stops and disables the sampler, deletes every configuration file an
 - The control area at the bottom offers **Reboot router** and **Power off router** buttons, each behind a confirmation dialog; the same area shows the Dashboard version.
 - Device picker: picks the WAN automatically, or choose any network device. The choice is remembered in the browser.
 - IPv4 and IPv6 addresses and DNS servers; click an address to copy it.
+- ISP IPv4: the address obtained by the WAN interface; when the device has no WAN interface, the public address is shown instead.
 - CPU usage (with user / system / steal breakdown), memory usage (used / buffers / cache), temperature and connection count.
 - Disk usage: the root filesystem and extra mounts each get their own capacity ring.
 - Every metric shows average, peak and a 5-minute trend chart.
@@ -110,6 +111,7 @@ Uninstalling stops and disables the sampler, deletes every configuration file an
 - The plugin treats the system as read-only: apart from the two user-confirmed **Reboot router** and **Power off router** actions, every backend call reads `/proc`, `/sys`, `/etc/resolv.conf` and ubus data. It writes no system configuration, loads no kernel modules and executes no user-supplied command.
 - The Docker helper accepts no arguments and only lists containers through the local socket.
 - All page output is built with LuCI DOM helpers or text nodes, so device and container names are never executed as HTML.
+- When the device has no WAN interface, the browser queries `ipv4.icanhazip.com` (falling back to `api.ipify.org`) for the public IPv4 address. This is the only outbound request the plugin makes; it sends no device or user data.
 - The sampler runs as an unprivileged user and publishes an ubus object with a single `history` method.
 
 ## How it works

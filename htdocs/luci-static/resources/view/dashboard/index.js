@@ -105,7 +105,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.2.0'; // @dashboard-version
+var VERSION='1.2.1'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[0,_('Unlimited','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -450,6 +450,56 @@ return view.extend({
   });
   host.scrollTop=scrollTop;
  }
+function isWanInterface(iface){
+ var name=String(iface.interface||'').toLowerCase();
+ return name.indexOf('wan')===0||name.indexOf('wwan')===0||name.indexOf('pppoe')===0||iface.proto==='pppoe'||iface.proto==='dhcp';
+}
+function wanIPv4Addresses(interfaces){
+ var seen={},addresses=[];
+ interfaces.filter(isWanInterface).forEach(function(iface){
+  (iface['ipv4-address']||[]).forEach(function(entry){
+   var address=entry&&entry.address;
+   if(!address||seen[address])return;
+   seen[address]=true;addresses.push({address:address,networks:[iface.interface]});
+  });
+ });
+ return addresses;
+}
+var publicIPv4=null,publicIPv4Pending=null,publicIPv4Fetched=0,wanSignature='';
+function applyWanIPv4(device,addresses){
+ var signature=JSON.stringify([device,addresses]);if(signature===wanSignature)return;
+ wanSignature=signature;
+ var host=refs.wanipv4;if(!host)return;
+ host.replaceChildren();host.classList.add('hd-address-list');
+ if(!addresses.length){text(host,device?_('Not assigned','dashboard'):_('Unavailable','dashboard'));return;}
+ addresses.forEach(function(entry){
+  host.appendChild(E('div',{},[entry.networks&&entry.networks.length?entry.networks.join(', ')+' · ':'',E('button',{type:'button',class:'hd-copy-address','aria-label':_('Copy IP address %s','dashboard').format(entry.address),click:function(event){copyAddress(entry.address,event.currentTarget);}},entry.address)]));
+ });
+}
+function refreshPublicIPv4(){
+ if(typeof fetch!=='function'||publicIPv4Pending||Date.now()-publicIPv4Fetched<300000)return;
+ publicIPv4Fetched=Date.now();
+ var controller=typeof AbortController==='function'?new AbortController():null;
+ var timer=setTimeout(function(){if(controller)controller.abort();},4000);
+ var options={cache:'no-store'};
+ if(controller)options.signal=controller.signal;
+ publicIPv4Pending=fetch('https://ipv4.icanhazip.com/',options).then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response.text();}).catch(function(){
+  return fetch('https://api.ipify.org?format=json',options).then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response.json();}).then(function(data){return data&&data.ip;});
+ }).then(function(value){
+  var ip=String(value||'').trim();
+  publicIPv4=/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)?ip:null;
+ },function(){publicIPv4=null;}).then(function(){
+  clearTimeout(timer);publicIPv4Pending=null;wanSignature='';
+  if(latest)renderWanIPv4(latest[1]);
+ });
+}
+function renderWanIPv4(interfaces){
+ var addresses=wanIPv4Addresses(interfaces);
+ if(addresses.length){applyWanIPv4(true,addresses);return;}
+ if(interfaces.some(isWanInterface)){applyWanIPv4(true,[]);return;}
+ refreshPublicIPv4();
+ applyWanIPv4(publicIPv4!==null,publicIPv4?[{address:publicIPv4,networks:[]}]:[]);
+}
  var temperatureCard=tile('temperature',_('Temperature','dashboard'),'temperature');
  var big=E('div',{class:'hd-chart'}),canvas=E('div',{class:'hd-plot'}),yaxis=E('div',{class:'hd-y-axis','aria-label':_('Traffic rate scale','dashboard')}),tooltip=E('div',{class:'hd-tooltip',hidden:''}),guide=E('div',{class:'hd-pointer-guide',hidden:'','aria-hidden':'true'});var hoverTime=null,hoverCeiling=1,hoverDots=['up','down'].map(function(key){return E('span',{class:'hd-hover-dot hd-hover-'+key,hidden:'','aria-hidden':'true'});});big.append(yaxis,canvas,guide,hoverDots[0],hoverDots[1],tooltip);
  function hideHover(){hoverTime=null;tooltip.hidden=true;guide.hidden=true;hoverDots.forEach(function(dot){dot.hidden=true;});}
@@ -630,7 +680,8 @@ return view.extend({
    E('div',{class:'hd-network-addresses'},[
     E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv4')]),field('ipv4','hd-address')]),
     E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv6')]),field('ipv6','hd-address')]),
-    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('dns'),E('span',{class:'hd-label'},'DNS')]),field('dns','hd-address')])
+    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('dns'),E('span',{class:'hd-label'},'DNS')]),field('dns','hd-address')]),
+    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},_('ISP IPv4','dashboard'))]),field('wanipv4','hd-address',_('Loading','dashboard'))])
    ]),
    controlCell
   ])
@@ -725,7 +776,7 @@ return view.extend({
  }
 
  var networks=deviceNetworks(selected,devices,ifs),related=ifs.filter(function(i){return networks.includes(i.interface);});var dns=[];related.forEach(function(i){dns=dns.concat(i['dns-server']||[]);});dns=dns.filter(Boolean);var dnsLabel='';if(!dns.length){dns=d[5].split('\n').filter(function(l){return /^\s*nameserver\s/.test(l);}).map(function(l){return l.trim().split(/\s+/)[1];}).filter(Boolean);dnsLabel=dns.length?' '+_('(system resolver)','dashboard'):'';}
- updateAddresses('ipv4',dev,deviceAddresses(selected,devices,ifs,4));updateAddresses('ipv6',dev,deviceAddresses(selected,devices,ifs,6));text(refs.dns,dns.length?Array.from(new Set(dns)).join(', ')+dnsLabel:_('Unavailable','dashboard'));
+ updateAddresses('ipv4',dev,deviceAddresses(selected,devices,ifs,4));updateAddresses('ipv6',dev,deviceAddresses(selected,devices,ifs,6));text(refs.dns,dns.length?Array.from(new Set(dns)).join(', ')+dnsLabel:_('Unavailable','dashboard'));renderWanIPv4(ifs);
  var sec=info.uptime||0,uptimeText=sec>=86400?_('%sd %sh %sm','dashboard').format(Math.floor(sec/86400),Math.floor(sec%86400/3600),Math.floor(sec%3600/60)):_('%sh %sm','dashboard').format(Math.floor(sec/3600),Math.floor(sec%3600/60));
  text(refs.uptime,uptimeText);var state=connectionState(dev);text(refs.connection,state.label);refs.connection.className='hd-stat hd-connection-status hd-status-'+state.kind;text(glance,uptimeText+' · '+state.label);
  }
