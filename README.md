@@ -6,6 +6,8 @@
 
 插件入口位于 **状态 → 仪表盘**（`admin/dashboard`），也可以从 `admin/status/dashboard` 访问。
 
+![仪表盘截图](screenshot.png)
+
 ## 安装
 
 ### 从 Releases 安装

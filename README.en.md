@@ -6,6 +6,8 @@ A lightweight system status dashboard for OpenWrt / LuCI: live uptime, link stat
 
 The page lives under **Status → Dashboard** (`admin/dashboard`) and is also reachable at `admin/status/dashboard`.
 
+![Dashboard screenshot](screenshot.png)
+
 ## Installation
 
 ### From Releases
