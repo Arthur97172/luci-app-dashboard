@@ -64,6 +64,7 @@ Uninstalling stops and disables the sampler, deletes every configuration file an
 ### Status overview
 
 - Uptime, plus the selected device's link state and transferred totals.
+- The control area at the bottom offers **Reboot router** and **Power off router** buttons, each behind a confirmation dialog; the same area shows the Dashboard version.
 - Device picker: picks the WAN automatically, or choose any network device. The choice is remembered in the browser.
 - IPv4 and IPv6 addresses and DNS servers; click an address to copy it.
 - CPU usage (with user / system / steal breakdown), memory usage (used / buffers / cache), temperature and connection count.
@@ -104,7 +105,7 @@ Uninstalling stops and disables the sampler, deletes every configuration file an
 
 ## Security notes
 
-- The plugin is read-only: every backend call reads `/proc`, `/sys`, `/etc/resolv.conf` and ubus data. It writes no system configuration, loads no kernel modules and executes no user-supplied command.
+- The plugin treats the system as read-only: apart from the two user-confirmed **Reboot router** and **Power off router** actions, every backend call reads `/proc`, `/sys`, `/etc/resolv.conf` and ubus data. It writes no system configuration, loads no kernel modules and executes no user-supplied command.
 - The Docker helper accepts no arguments and only lists containers through the local socket.
 - All page output is built with LuCI DOM helpers or text nodes, so device and container names are never executed as HTML.
 - The sampler runs as an unprivileged user and publishes an ubus object with a single `history` method.

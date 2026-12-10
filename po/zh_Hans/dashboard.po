@@ -97,12 +97,20 @@ msgid "CPU usage"
 msgstr "CPU 使用率"
 
 msgctxt "dashboard"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "dashboard"
 msgid "Capacity unavailable"
 msgstr "容量不可用"
 
 msgctxt "dashboard"
 msgid "Client"
 msgstr "客户端"
+
+msgctxt "dashboard"
+msgid "Close"
+msgstr "关闭"
 
 msgctxt "dashboard"
 msgid "Collecting CPU statistics"
@@ -281,6 +289,42 @@ msgid "Peak —"
 msgstr "峰值 —"
 
 msgctxt "dashboard"
+msgid "Power off"
+msgstr "关机"
+
+msgctxt "dashboard"
+msgid "Power off failed"
+msgstr "关机失败"
+
+msgctxt "dashboard"
+msgid "Power off failed with code %s."
+msgstr "关机命令失败，错误码 %s。"
+
+msgctxt "dashboard"
+msgid "Power off router"
+msgstr "关闭路由器"
+
+msgctxt "dashboard"
+msgid "Power off the router? The device must be turned on manually afterwards."
+msgstr "确定关闭路由器吗？关闭后需要手动重新开机。"
+
+msgctxt "dashboard"
+msgid "Reboot"
+msgstr "重启"
+
+msgctxt "dashboard"
+msgid "Reboot failed"
+msgstr "重启失败"
+
+msgctxt "dashboard"
+msgid "Reboot router"
+msgstr "重启路由器"
+
+msgctxt "dashboard"
+msgid "Reboot the router? All network connections will be interrupted."
+msgstr "确定重启路由器吗？所有网络连接都将中断。"
+
+msgctxt "dashboard"
 msgid "Removing"
 msgstr "删除中"
 
@@ -331,6 +375,18 @@ msgstr "温度"
 msgctxt "dashboard"
 msgid "Temperature %s"
 msgstr "温度 %s"
+
+msgctxt "dashboard"
+msgid "The reboot command failed with code %s."
+msgstr "重启命令失败，错误码 %s。"
+
+msgctxt "dashboard"
+msgid "The router is rebooting. The page will disconnect shortly."
+msgstr "路由器正在重启，页面即将断开连接。"
+
+msgctxt "dashboard"
+msgid "The router is shutting down. The page will disconnect shortly."
+msgstr "路由器正在关机，页面即将断开连接。"
 
 msgctxt "dashboard"
 msgid "Total %s"

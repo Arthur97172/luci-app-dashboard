@@ -11,7 +11,7 @@ LUCI_TITLE:=System dashboard - Lightweight router system status dashboard
 LUCI_DEPENDS:=+luci-base +rpcd-mod-luci +rpcd-mod-file +ucode +ucode-mod-fs +ucode-mod-ubus +ucode-mod-uloop
 
 PKG_NAME:=luci-app-dashboard
-PKG_VERSION:=1.1.0
+PKG_VERSION:=1.2.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-3.0-only

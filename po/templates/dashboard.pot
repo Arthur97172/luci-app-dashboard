@@ -95,11 +95,19 @@ msgid "CPU usage"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Capacity unavailable"
 msgstr ""
 
 msgctxt "dashboard"
 msgid "Client"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Close"
 msgstr ""
 
 msgctxt "dashboard"
@@ -279,6 +287,42 @@ msgid "Peak —"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Power off"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Power off failed"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Power off failed with code %s."
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Power off router"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Power off the router? The device must be turned on manually afterwards."
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Reboot"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Reboot failed"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Reboot router"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Reboot the router? All network connections will be interrupted."
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Removing"
 msgstr ""
 
@@ -328,6 +372,18 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Temperature %s"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "The reboot command failed with code %s."
+msgstr ""
+
+msgctxt "dashboard"
+msgid "The router is rebooting. The page will disconnect shortly."
+msgstr ""
+
+msgctxt "dashboard"
+msgid "The router is shutting down. The page will disconnect shortly."
 msgstr ""
 
 msgctxt "dashboard"

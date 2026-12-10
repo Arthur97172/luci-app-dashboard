@@ -1,6 +1,6 @@
 {
   "luci-app-dashboard": {
-    "description": "Read-only dashboard metrics",
+    "description": "Read dashboard metrics and control router power state",
     "read": {
       "ubus": {
         "system": [
@@ -55,6 +55,21 @@
       "uci": [
         "firewall"
       ]
+    },
+    "write": {
+      "ubus": {
+        "file": [
+          "exec"
+        ],
+        "system": [
+          "reboot"
+        ]
+      },
+      "file": {
+        "/sbin/poweroff": [
+          "exec"
+        ]
+      }
     }
   }
 }

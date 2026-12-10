@@ -4,6 +4,7 @@
 'require rpc';
 'require poll';
 'require fs';
+'require ui';
 'require firewall';
 'require dashboard.storage as storage';
 'require dashboard.theme as theme';
@@ -12,6 +13,7 @@ var devicesRPC = rpc.declare({object:'luci-rpc',method:'getNetworkDevices',expec
 var interfacesRPC = rpc.declare({object:'network.interface',method:'dump',expect:{interface:[]}});
 var infoRPC = rpc.declare({object:'system',method:'info',expect:{'':{}}});
 var boardRPC = rpc.declare({object:'system',method:'board',expect:{'':{}}});
+var rebootRPC = rpc.declare({object:'system',method:'reboot',expect:{result:0}});
 var mountsRPC = rpc.declare({object:'luci',method:'getMountPoints',expect:{result:[]}});
 function loadStorage(){return Promise.all([fs.exec('/bin/cat',['/proc/self/mountinfo']).then(function(r){if(r.code!==0)throw new Error('Cannot read mount table');return r.stdout;}),mountsRPC()]).then(function(d){return storage.discover(d[0],d[1]);});}
 var builtinPortsRPC=rpc.declare({object:'luci',method:'getBuiltinEthernetPorts',expect:{result:[]},reject:true});
@@ -103,7 +105,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.1.0'; // @dashboard-version
+var VERSION='1.2.0'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[0,_('Unlimited','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -571,6 +573,49 @@ return view.extend({
    ]));
   });
  }
+ var githubIcon=svg('svg',{viewBox:'0 0 24 24',width:12,height:12,style:'display:block;width:1em;height:1em;flex:none',fill:'currentColor','aria-hidden':'true'});
+ githubIcon.appendChild(svg('path',{d:'M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.93 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.52 11.52 0 0 1 12 6.097c1.02.005 2.045.138 3.003.405 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.621-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.597 24 12.297c0-6.627-5.373-12-12-12'}));
+ var dashboardVersion=E('small',{class:'hd-version'},E('a',{href:'https://github.com/Arthur97172/luci-app-dashboard',target:'_blank',rel:'noopener noreferrer','aria-label':'GitHub · Dashboard v'+VERSION},[githubIcon,E('span',{},'Dashboard v'+VERSION)]));
+ function hideThemeFooter(){
+  var footer=document.querySelector('footer');
+  if(!footer||!footer.querySelector('.footer-content'))return;
+  footer.style.display='none';footer.setAttribute('aria-hidden','true');
+ }
+ function showFailure(title,message){
+  ui.showModal(title,[E('p',{},message),E('div',{class:'right'},[E('button',{class:'cbi-button',click:ui.hideModal},_('Close','dashboard'))])]);
+ }
+ function rebootRouter(){
+  ui.showModal(_('Reboot router','dashboard'),[E('p',{},_('The router is rebooting. The page will disconnect shortly.','dashboard'))]);
+  rebootRPC().then(function(result){
+   if(result!==0)showFailure(_('Reboot failed','dashboard'),_('The reboot command failed with code %s.','dashboard').format(result));
+  },function(error){
+   if(error&&/timed out|aborted by browser/i.test(error.message||''))return;
+   showFailure(_('Reboot failed','dashboard'),(error&&error.message)||String(error));
+  });
+ }
+ function powerOffRouter(){
+  ui.showModal(_('Power off router','dashboard'),[E('p',{},_('The router is shutting down. The page will disconnect shortly.','dashboard'))]);
+  fs.exec('/sbin/poweroff').then(function(result){
+   if(!result||result.code!==0)showFailure(_('Power off failed','dashboard'),_('Power off failed with code %s.','dashboard').format(result?result.code:'?'));
+  },function(error){
+   if(error&&/timed out|aborted by browser/i.test(error.message||''))return;
+   showFailure(_('Power off failed','dashboard'),(error&&error.message)||String(error));
+  });
+ }
+ function confirmAction(title,message,confirmLabel,action){
+  ui.showModal(title,[E('p',{},message),E('div',{class:'right'},[
+   E('button',{class:'cbi-button',click:ui.hideModal},_('Cancel','dashboard')),' ',
+   E('button',{class:'cbi-button cbi-button-negative',click:function(){ui.hideModal();action();}},confirmLabel)
+  ])]);
+ }
+ var controlCell=E('div',{class:'hd-control'},[
+  E('div',{class:'hd-control-actions'},[
+   E('button',{type:'button',class:'hd-control-btn',click:function(){confirmAction(_('Reboot router','dashboard'),_('Reboot the router? All network connections will be interrupted.','dashboard'),_('Reboot','dashboard'),rebootRouter);}},_('Reboot router','dashboard')),
+   E('button',{type:'button',class:'hd-control-btn hd-control-danger',click:function(){confirmAction(_('Power off router','dashboard'),_('Power off the router? The device must be turned on manually afterwards.','dashboard'),_('Power off','dashboard'),powerOffRouter);}},_('Power off router','dashboard'))
+  ]),
+  E('div',{class:'hd-control-meta'},[dashboardVersion])
+ ]);
+ hideThemeFooter();
  var glance=E('span',{class:'hd-status-glance'});
  var chevron=svg('svg',{viewBox:'0 0 24 24',width:16,height:16,style:'width:16px;height:16px',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
  chevron.appendChild(svg('path',{d:'m6 9 6 6 6-6'}));
@@ -586,7 +631,8 @@ return view.extend({
     E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv4')]),field('ipv4','hd-address')]),
     E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv6')]),field('ipv6','hd-address')]),
     E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('dns'),E('span',{class:'hd-label'},'DNS')]),field('dns','hd-address')])
-   ])
+   ]),
+   controlCell
   ])
  ]);
  var wideStatus=typeof matchMedia==='function'?matchMedia('(min-width: 720px)'):null;
@@ -608,9 +654,6 @@ return view.extend({
   wirelessCard
  ]),dockerCard]),
  ]);
- var githubIcon=svg('svg',{viewBox:'0 0 24 24',width:12,height:12,style:'display:block;width:1em;height:1em;flex:none',fill:'currentColor','aria-hidden':'true'});
- githubIcon.appendChild(svg('path',{d:'M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.93 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.52 11.52 0 0 1 12 6.097c1.02.005 2.045.138 3.003.405 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.621-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.597 24 12.297c0-6.627-5.373-12-12-12'}));
- root.appendChild(E('small',{class:'hd-version'},E('a',{href:'https://github.com/Arthur97172/luci-app-dashboard',target:'_blank',rel:'noopener noreferrer','aria-label':'GitHub · Dashboard v'+VERSION},[githubIcon,E('span',{},'Dashboard v'+VERSION)])));
  root.appendChild(copyNotice);
  var style=E('link',{rel:'stylesheet',href:L.resource('dashboard/dashboard.css')+'?v='+encodeURIComponent(VERSION)});root.prepend(style);
  function update(d){
