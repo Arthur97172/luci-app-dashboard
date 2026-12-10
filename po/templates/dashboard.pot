@@ -202,11 +202,6 @@ msgid "IP address copied"
 msgstr ""
 
 msgctxt "dashboard"
-msgid "ISP IPv4"
-msgstr ""
-
-
-msgctxt "dashboard"
 msgid "Limit %s · Used %s"
 msgstr ""
 
@@ -312,6 +307,10 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Power off the router? The device must be turned on manually afterwards."
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Public IPv4"
 msgstr ""
 
 msgctxt "dashboard"

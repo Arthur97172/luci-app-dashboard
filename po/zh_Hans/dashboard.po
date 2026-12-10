@@ -204,11 +204,6 @@ msgid "IP address copied"
 msgstr "IP 地址已复制"
 
 msgctxt "dashboard"
-msgid "ISP IPv4"
-msgstr "运营商 IPv4"
-
-
-msgctxt "dashboard"
 msgid "Limit %s · Used %s"
 msgstr "上限 %s · 占用 %s"
 
@@ -315,6 +310,10 @@ msgstr "关闭路由器"
 msgctxt "dashboard"
 msgid "Power off the router? The device must be turned on manually afterwards."
 msgstr "确定关闭路由器吗？关闭后需要手动重新开机。"
+
+msgctxt "dashboard"
+msgid "Public IPv4"
+msgstr "公网 IPv4"
 
 msgctxt "dashboard"
 msgid "Reboot"
