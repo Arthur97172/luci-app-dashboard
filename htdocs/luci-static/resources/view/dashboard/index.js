@@ -105,10 +105,10 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.2.1'; // @dashboard-version
+var VERSION='1.2.2'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
-var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[0,_('Unlimited','dashboard')]];
-function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
+var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
+function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
 function svg(tag, attrs) { var n=document.createElementNS(NS,tag); Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);}); return n; }
 function bytes(v) { if(v==null||!isFinite(v)) return '—'; var u=['B','KB','MB','GB','TB'],i=0; while(v>=1024&&i<4){v/=1024;i++;} return (v<10&&i?v.toFixed(2):v<100&&i?v.toFixed(1):Math.round(v))+' '+u[i]; }
 function num(v){return v==null?'—':Number(v).toLocaleString(document.documentElement.lang||undefined);}

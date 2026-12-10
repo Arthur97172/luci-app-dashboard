@@ -76,7 +76,7 @@ Uninstalling stops and disables the sampler, deletes every configuration file an
 
 ### Network traffic
 
-- Time range selector: 1 minute, 5 minutes, 10 minutes, 30 minutes or unlimited; the choice is remembered in the browser.
+- Time range selector: 1 minute, 5 minutes, 10 minutes, 30 minutes or 1 hour; the choice is remembered in the browser.
 - Live upload / download rate chart; hover for exact values and timestamps.
 - Peaks are detected and labelled. When the upload and download peaks land at the same moment, the two labels stack above and below the point instead of overlapping.
 - The vertical axis picks B/s, KB/s, MB/s, GB/s or TB/s automatically and rounds to readable ticks.

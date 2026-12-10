@@ -3,6 +3,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgctxt "dashboard"
+msgid "1 hour"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "1 min"
 msgstr ""
 
@@ -424,10 +428,6 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Unknown state"
-msgstr ""
-
-msgctxt "dashboard"
-msgid "Unlimited"
 msgstr ""
 
 msgctxt "dashboard"
