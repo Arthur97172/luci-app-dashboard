@@ -145,7 +145,7 @@ msgid "Created"
 msgstr "未启动"
 
 msgid "Dashboard"
-msgstr "仪表盘"
+msgstr "首页"
 
 msgctxt "dashboard"
 msgid "Device enabled"
