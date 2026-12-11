@@ -22,9 +22,6 @@
  --hd-heat-4: #d8a909;
  --hd-heat-5: #ff5965;
  --hd-heat-6: #cf2434;
- --hd-memory-used: #32d263;
- --hd-memory-cache: #f2d52e;
- --hd-memory-buffer: #438bff;
  --hd-page-space: 16px;
  --hd-card-space: 12px;
  --hd-layout-gap: 12px;
@@ -64,9 +61,6 @@
  --hd-heat-4: #a8982e;
  --hd-heat-5: #ed6b73;
  --hd-heat-6: #bd414b;
- --hd-memory-used: #60bb70;
- --hd-memory-cache: #cbbc46;
- --hd-memory-buffer: #3e81ed;
 }
 
 .hd * { box-sizing: border-box; }
