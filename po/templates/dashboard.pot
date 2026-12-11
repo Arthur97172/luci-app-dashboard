@@ -492,3 +492,7 @@ msgstr ""
 msgctxt "dashboard"
 msgid "Unknown device"
 msgstr ""
+
+msgctxt "dashboard"
+msgid "Device model"
+msgstr ""

@@ -494,3 +494,7 @@ msgstr "查看已连接设备"
 msgctxt "dashboard"
 msgid "Unknown device"
 msgstr "未知设备"
+
+msgctxt "dashboard"
+msgid "Device model"
+msgstr "设备型号"
