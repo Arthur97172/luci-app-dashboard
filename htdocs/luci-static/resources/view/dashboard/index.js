@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.2.9'; // @dashboard-version
+var VERSION='1.3.0'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -858,6 +858,19 @@ function updatePorts(names,devices,ifs,zones){
  var glance=E('span',{class:'hd-status-glance'});
  var chevron=svg('svg',{viewBox:'0 0 24 24',width:16,height:16,style:'width:16px;height:16px',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
  chevron.appendChild(svg('path',{d:'m6 9 6 6 6-6'}));
+ var hiddenAddresses={},addressCells={};
+ function setAddressHidden(key,hidden){
+  var cell=addressCells[key];if(!cell)return;
+  hiddenAddresses[key]=hidden;
+  cell.value.hidden=hidden;cell.mask.hidden=!hidden;
+  cell.button.setAttribute('aria-pressed',hidden?'true':'false');
+ }
+ function addressCell(key,icon,label,value){
+  var mask=E('div',{class:'hd-address hd-address-mask',hidden:''},'********');
+  var button=E('button',{type:'button',class:'hd-address-heading hd-address-toggle',title:_('Show or hide','dashboard'),'aria-pressed':'false',click:function(){setAddressHidden(key,!hiddenAddresses[key]);}},[statusIcon(icon),E('span',{class:'hd-label'},label)]);
+  addressCells[key]={value:value,mask:mask,button:button};
+  return E('div',{},[button,value,mask]);
+ }
  var statusDetails=E('details',{class:'hd-status',open:''},[
   E('summary',{class:'hd-status-summary'},[statusIcon('status'),E('span',{class:'hd-status-title'},_('System status','dashboard')),glance,E('span',{class:'hd-status-chevron','aria-hidden':'true'},chevron)]),
   E('div',{class:'hd-strip'},[
@@ -868,10 +881,10 @@ function updatePorts(names,devices,ifs,zones){
     E('div',{class:'hd-connection-totals'},[E('span',{class:'hd-label'},_('Device totals','dashboard')),E('span',{class:'hd-transfer-total'},['↑ ',field('sent','','—')]),E('span',{class:'hd-transfer-total'},['↓ ',field('received','','—')])])
    ]),
    E('div',{class:'hd-network-addresses'},[
-    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv4')]),field('ipv4','hd-address')]),
-    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},'IPv6')]),field('ipv6','hd-address')]),
-    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('dns'),E('span',{class:'hd-label'},'DNS')]),field('dns','hd-address')]),
-    E('div',{},[E('div',{class:'hd-address-heading'},[statusIcon('globe'),E('span',{class:'hd-label'},_('Public IPv4','dashboard'))]),field('wanipv4','hd-address',_('Loading','dashboard'))])
+    addressCell('ipv4','globe','IPv4',field('ipv4','hd-address')),
+    addressCell('ipv6','globe','IPv6',field('ipv6','hd-address')),
+    addressCell('dns','dns','DNS',field('dns','hd-address')),
+    addressCell('wanipv4','globe',_('Public IPv4','dashboard'),field('wanipv4','hd-address',_('Loading','dashboard')))
    ]),
    controlCell
   ])

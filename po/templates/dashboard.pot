@@ -496,3 +496,7 @@ msgstr ""
 msgctxt "dashboard"
 msgid "Device model"
 msgstr ""
+
+msgctxt "dashboard"
+msgid "Show or hide"
+msgstr ""

@@ -498,3 +498,7 @@ msgstr "未知设备"
 msgctxt "dashboard"
 msgid "Device model"
 msgstr "设备型号"
+
+msgctxt "dashboard"
+msgid "Show or hide"
+msgstr "显示或隐藏"

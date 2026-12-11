@@ -153,7 +153,12 @@
 .hd .hd-network-addresses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, 1fr); gap: 16px; align-self: stretch; align-content: center; }
 .hd .hd-network-addresses > div { min-width: 0; }
 .hd .hd-address-heading { display: flex; align-items: center; gap: 8px; }
+.hd .hd-address-toggle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
+.hd .hd-address-toggle:hover .hd-label { color: var(--hd-blue); }
+.hd .hd-address-toggle:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; border-radius: 2px; }
+.hd .hd-address-toggle[aria-pressed="true"] .hd-label { color: var(--hd-muted); }
 .hd .hd-address { font-size: 12px; margin-top: 7px; line-height: 1.6; overflow-wrap: anywhere; }
+.hd .hd-address-mask { color: var(--hd-muted); letter-spacing: 3px; }
 .hd .hd-network-addresses .hd-address { margin-top: 7px; }
 .hd .hd-address-list { max-height: 54px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; }
 
