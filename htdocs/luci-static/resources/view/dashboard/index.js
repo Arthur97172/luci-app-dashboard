@@ -67,6 +67,9 @@ var wirelessRPC=rpc.declare({object:'luci-rpc',method:'getWirelessDevices',expec
 // The stations array returned by luci-rpc is empty on some mac80211 drivers
 // (including MT7996), so ask iwinfo directly for each AP's associated clients.
 var assoclistRPC=rpc.declare({object:'iwinfo',method:'assoclist',params:['device','mac'],expect:{results:[]}});
+var hintsRPC=rpc.declare({object:'luci-rpc',method:'getHostHints',expect:{'':{}}});
+var leasesRPC=rpc.declare({object:'luci-rpc',method:'getDHCPLeases',params:['family'],expect:{'':{}}});
+var clientsRPC=rpc.declare({object:'dashboard',method:'clients',expect:{'':{}},reject:true});
 var wirelessCache=null,wirelessFetched=0,wirelessPending=null;
 function loadWireless(){
  if(wirelessPending)return wirelessPending;
@@ -115,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.2.5'; // @dashboard-version
+var VERSION='1.2.6'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -527,8 +530,10 @@ function renderPublicIPv4(){
  var dockerCard=E('section',{class:'hd-card hd-docker-card',hidden:''},[
   E('div',{class:'hd-card-head'},[E('div',{},[E('h3',{},_('Docker status','dashboard'))]),field('dockerCount','hd-label')]),field('dockerList','hd-docker-list')
  ]);
+ var wirelessHeading=E('h3',{},_('Wireless status','dashboard'));
+ var wirelessBack=E('button',{type:'button',class:'hd-back',hidden:'',title:_('Back','dashboard'),'aria-label':_('Back','dashboard'),click:function(){closeWirelessDetail();}},backArrow());
  var wirelessCard=E('section',{class:'hd-card hd-wireless-card',hidden:''},[
-  E('div',{class:'hd-card-head'},[E('div',{class:'hd-card-title'},[metricIcon('wireless'),E('h3',{},_('Wireless status','dashboard'))]),field('wirelessCount','hd-label')]),field('wirelessList','hd-wireless-list')
+  E('div',{class:'hd-card-head'},[E('div',{class:'hd-card-title'},[wirelessBack,metricIcon('wireless'),wirelessHeading]),field('wirelessCount','hd-label')]),field('wirelessList','hd-wireless-list')
  ]);
  var dockerSignature='';
  function makeNameObserver(){return typeof ResizeObserver==='function'?new ResizeObserver(function(entries){
@@ -591,12 +596,198 @@ function renderPublicIPv4(){
   return raw.toUpperCase();
  }
  var wirelessSignature='';
+var wirelessDetail=null,wirelessDetailRows=null,wirelessDetailPending=null;
+var portDetail=null,portDetailRows=null,portDetailPending=null;
+var hostInfo=null,hostInfoFetched=0,hostInfoPending=null;
+var lastWirelessData=null,portRenderArgs=null;
+function loadHostInfo(){
+ if(hostInfoPending)return hostInfoPending;
+ if(hostInfo&&Date.now()-hostInfoFetched<5000)return Promise.resolve(hostInfo);
+ hostInfoPending=Promise.all([L.resolveDefault(hintsRPC(),{}),L.resolveDefault(leasesRPC(4),{})]).then(function(results){
+  var hints=results[0]||{},leases=results[1]&&Array.isArray(results[1].dhcp_leases)?results[1].dhcp_leases:[],map={};
+  Object.keys(hints).forEach(function(mac){
+   var entry=hints[mac]||{},v4=Array.isArray(entry.ipaddrs)?entry.ipaddrs:[],v6=Array.isArray(entry.ip6addrs)?entry.ip6addrs:[];
+   map[mac.toLowerCase()]={name:entry.name||'',ip:v4[0]||v6[0]||''};
+  });
+  leases.forEach(function(lease){
+   if(!lease||!lease.macaddr)return;
+   var mac=lease.macaddr.toLowerCase(),entry=map[mac]||(map[mac]={});
+   if(lease.hostname)entry.name=lease.hostname;
+   if(lease.ipaddr)entry.ip=lease.ipaddr;
+  });
+  hostInfo=map;hostInfoFetched=Date.now();hostInfoPending=null;return map;
+ },function(){hostInfoPending=null;return hostInfo||{};});
+ return hostInfoPending;
+}
+function hostLookup(map,mac){
+ var entry=(map||{})[String(mac).toLowerCase()]||null;
+ return {name:entry&&entry.name?String(entry.name).replace(/\.lan$/i,''):'',ip:entry&&entry.ip?String(entry.ip).replace(/\/.*$/,''):''};
+}
+function duration(seconds){
+ if(seconds==null||!isFinite(seconds))return '—';
+ seconds=Math.max(0,Math.floor(seconds));
+ if(seconds>=86400)return _('%sd %sh %sm','dashboard').format(Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60));
+ if(seconds>=3600)return _('%sh %sm','dashboard').format(Math.floor(seconds/3600),Math.floor(seconds%3600/60));
+ if(seconds>=60)return _('%sm %ss','dashboard').format(Math.floor(seconds/60),seconds%60);
+ return _('%ss','dashboard').format(seconds);
+}
+function sortClients(a,b){return (b.seconds||0)-(a.seconds||0);}
+function clientRow(row){
+ var name=row.name||_('Unknown device','dashboard'),ip=row.ip||_('No IP address','dashboard'),time=duration(row.seconds);
+ return E('div',{class:'hd-client'},[
+  E('div',{class:'hd-client-text'},[
+   E('span',{class:'hd-client-name',title:name},name),
+   E('span',{class:'hd-client-meta'},[ip,row.mac].filter(Boolean).join(' · '))
+  ]),
+  E('span',{class:'hd-client-time',title:_('Connected for %s','dashboard').format(time)},time)
+ ]);
+}
+function backArrow(){
+ var icon=svg('svg',{viewBox:'0 0 24 24',width:16,height:16,fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+ icon.appendChild(svg('path',{d:'m15 18-6-6 6-6'}));return icon;
+}
+function renderWirelessDetail(){
+ refs.wirelessList.replaceChildren();
+ if(wirelessDetailRows==null){refs.wirelessList.appendChild(E('div',{class:'hd-detail-empty'},_('Loading','dashboard')));return;}
+ if(!wirelessDetailRows.length){refs.wirelessList.appendChild(E('div',{class:'hd-detail-empty'},_('No connected clients','dashboard')));return;}
+ wirelessDetailRows.forEach(function(row){refs.wirelessList.appendChild(clientRow(row));});
+}
+function renderPortDetail(){
+ refs.ports.replaceChildren();
+ if(portDetailRows==null){refs.ports.appendChild(E('div',{class:'hd-detail-empty'},_('Loading','dashboard')));return;}
+ if(!portDetailRows.length){refs.ports.appendChild(E('div',{class:'hd-detail-empty'},_('No connected devices','dashboard')));return;}
+ portDetailRows.forEach(function(row){refs.ports.appendChild(clientRow(row));});
+}
+function refreshWirelessDetail(){
+ if(!wirelessDetail||wirelessDetailPending)return;
+ var ifname=wirelessDetail.ifname;
+ wirelessDetailPending=Promise.all([L.resolveDefault(assoclistRPC(ifname),[]),loadHostInfo()]).then(function(results){
+  wirelessDetailPending=null;
+  if(!wirelessDetail||wirelessDetail.ifname!==ifname)return;
+  var stations=Array.isArray(results[0])?results[0]:[],hosts=results[1]||{};
+  wirelessDetailRows=stations.map(function(station){
+   var host=hostLookup(hosts,station.mac);
+   return {mac:String(station.mac||'').toLowerCase(),name:host.name,ip:host.ip,seconds:typeof station.connected_time==='number'?station.connected_time:null};
+  }).sort(sortClients);
+  text(refs.wirelessCount,wirelessDetailRows.length===1?_('%s client','dashboard').format(1):_('%s clients','dashboard').format(wirelessDetailRows.length));
+  renderWirelessDetail();
+ },function(){
+  wirelessDetailPending=null;
+  if(!wirelessDetail||wirelessDetail.ifname!==ifname)return;
+  wirelessDetailRows=[];renderWirelessDetail();
+ });
+}
+function refreshPortDetail(){
+ if(!portDetail||portDetailPending)return;
+ var device=portDetail.device;
+ portDetailPending=Promise.all([L.resolveDefault(clientsRPC(),{}),loadHostInfo()]).then(function(results){
+  portDetailPending=null;
+  if(!portDetail||portDetail.device!==device)return;
+  var data=results[0]||{},hosts=results[1]||{},now=Number(data.now)||Math.floor(Date.now()/1000);
+  var bridged=!!(data.ports&&Object.prototype.hasOwnProperty.call(data.ports,device)),rows=[],seen={};
+  if(bridged){
+   Object.keys(data.clients||{}).forEach(function(mac){
+    var entry=data.clients[mac]||{};
+    if(entry.port!==device||!Number.isFinite(Number(entry.last))||now-Number(entry.last)>60)return;
+    var key=mac.toLowerCase();if(seen[key])return;seen[key]=true;
+    rows.push({mac:key,seconds:Number.isFinite(Number(entry.first))?now-Number(entry.first):null});
+   });
+  }else{
+   (Array.isArray(data.neighbors)?data.neighbors:[]).forEach(function(entry){
+    if(!entry||entry.device!==device||!Number.isFinite(Number(entry.last))||now-Number(entry.last)>120)return;
+    var key=String(entry.mac||'').toLowerCase();if(!key||seen[key])return;seen[key]=true;
+    rows.push({mac:key,ip:entry.ip||'',seconds:Number.isFinite(Number(entry.first))?now-Number(entry.first):null});
+   });
+  }
+  portDetailRows=rows.map(function(row){
+   var host=hostLookup(hosts,row.mac);
+   return {mac:row.mac,name:host.name,ip:host.ip||row.ip||'',seconds:row.seconds};
+  }).sort(sortClients);
+  text(refs.portCount,portDetailRows.length===1?_('%s device','dashboard').format(1):_('%s devices','dashboard').format(portDetailRows.length));
+  renderPortDetail();
+ },function(){
+  portDetailPending=null;
+  if(!portDetail||portDetail.device!==device)return;
+  portDetailRows=[];renderPortDetail();
+ });
+}
+function openWirelessDetail(entry){
+ wirelessDetail={ifname:entry.ifname,ssid:entry.ssid||entry.ifname};
+ wirelessDetailRows=null;wirelessSignature='';
+ wirelessBack.hidden=false;wirelessHeading.textContent=wirelessDetail.ssid;
+ if(entry.clients!=null)text(refs.wirelessCount,(entry.clients===1?_('%s client','dashboard'):_('%s clients','dashboard')).format(entry.clients));
+ refs.wirelessList.replaceChildren(E('div',{class:'hd-detail-empty'},_('Loading','dashboard')));
+ refreshWirelessDetail();
+}
+function closeWirelessDetail(){
+ wirelessDetail=null;wirelessDetailRows=null;
+ wirelessBack.hidden=true;wirelessHeading.textContent=_('Wireless status','dashboard');
+ wirelessSignature='';
+ if(lastWirelessData)updateWireless(lastWirelessData);
+}
+function openPortDetail(name){
+ portDetail={device:name};portDetailRows=null;portSignature='';
+ portBack.hidden=false;portHeading.textContent=name;
+ text(refs.portCount,_('Loading','dashboard'));
+ refs.ports.replaceChildren(E('div',{class:'hd-detail-empty'},_('Loading','dashboard')));
+ refreshPortDetail();
+}
+function closePortDetail(){
+ portDetail=null;portDetailRows=null;portSignature='';
+ portBack.hidden=true;portHeading.textContent=_('Physical interfaces','dashboard');
+ if(portRenderArgs)updatePorts.apply(null,portRenderArgs);
+}
+function updatePorts(names,devices,ifs,zones){
+ portRenderArgs=[names,devices,ifs,zones];
+ if(portDetail&&!names.includes(portDetail.device)){portDetail=null;portDetailRows=null;}
+ if(portDetail){
+  portBack.hidden=false;portHeading.textContent=portDetail.device;
+  text(refs.portCount,portDetailRows==null?_('Loading','dashboard'):(portDetailRows.length===1?_('%s device','dashboard'):_('%s devices','dashboard')).format(portDetailRows.length));
+  renderPortDetail();
+  refreshPortDetail();
+  return;
+ }
+ portBack.hidden=true;portHeading.textContent=_('Physical interfaces','dashboard');
+ var portKey=JSON.stringify([zones,names.map(function(n){var link=(devices[n]||{}).link||{};return [n,link.carrier,link.speed,deviceNetworks(n,devices,ifs)];})]);
+ if(portKey!==portSignature){
+  portSignature=portKey;if(portNameObserver)portNameObserver.disconnect();
+  text(refs.portCount,(names.length===1?_('%s device','dashboard'):_('%s devices','dashboard')).format(names.length));refs.ports.replaceChildren();
+  names.forEach(function(n){
+   var link=(devices[n]||{}).link||{},members=deviceNetworks(n,devices,ifs),up=link.carrier===true,known=typeof link.carrier==='boolean';
+   var badge=up&&link.speed>0?linkRate(link.speed):up?_('Unknown','dashboard'):known?_('No link','dashboard'):_('Unknown','dashboard');
+   var badgeNode=up&&link.speed>0?E('button',{type:'button',class:'hd-badge hd-badge-action',title:_('Show connected devices','dashboard'),'aria-label':_('Show connected devices','dashboard'),click:function(){openPortDetail(n);}},badge):E('span',{class:'hd-badge'+(up?'':' hd-down')},badge);
+   refs.ports.appendChild(E('div',{class:'hd-port'+(known&&!up?' hd-port-offline':'')},[
+    E('div',{class:'hd-port-heading'},[
+     portIcon(up),
+     E('div',{class:'hd-sub hd-port-summary',tabindex:'0','aria-label':n+(members.length?' '+members.join(', '):'')},[
+      E('span',{class:'hd-container-name-text'},[E('span',{class:'hd-port-name'},n),E('span',{class:'hd-network-tags'},networkBadges(members,zones))])
+     ]),
+     badgeNode
+    ])
+   ]));
+  });
+  if(!names.length)text(refs.ports,_('No native port information found','dashboard'));
+  if(portNameObserver)refs.ports.querySelectorAll('.hd-port-summary').forEach(function(label){portNameObserver.observe(label);});
+ }
+}
  function updateWireless(data){
   data=data||{state:'unavailable','interfaces':[]};
+  lastWirelessData=data;
   var list=Array.isArray(data.interfaces)?data.interfaces:[];
   var visible=data.state==='ok'&&list.length>0;
   wirelessCard.hidden=!visible;wirelessCard.setAttribute('aria-hidden',visible?'false':'true');
   if(!visible)return;
+  if(wirelessDetail){
+   var current=list.filter(function(entry){return entry.ifname===wirelessDetail.ifname;})[0];
+   if(current){
+    wirelessBack.hidden=false;wirelessHeading.textContent=wirelessDetail.ssid;
+    if(current.clients!=null)text(refs.wirelessCount,(current.clients===1?_('%s client','dashboard'):_('%s clients','dashboard')).format(current.clients));
+    renderWirelessDetail();
+    return;
+   }
+   wirelessDetail=null;wirelessDetailRows=null;
+  }
+  wirelessBack.hidden=true;wirelessHeading.textContent=_('Wireless status','dashboard');
   var signature=JSON.stringify(list);if(signature===wirelessSignature)return;wirelessSignature=signature;
   var count=String(list.length);
   text(refs.wirelessCount,_('%s devices','dashboard').format(count));
@@ -607,9 +798,10 @@ function renderPublicIPv4(){
    var meta=[mode,band?(band+(channel?' · '+'Ch '+channel:'')):channel?'Ch '+channel:'',htmode].filter(Boolean).join(' · ');
    var security=wifiSecurity(entry),clients=entry.clients;
    var badge=!entry.up?_('Disabled','dashboard'):clients!=null?(clients===1?_('%s client','dashboard'):_('%s clients','dashboard')).format(clients):_('Connected','dashboard');
+   var badgeNode=clients!=null&&clients>0&&entry.up?E('button',{type:'button',class:'hd-badge hd-badge-action',title:_('Show connected clients','dashboard'),'aria-label':_('Show connected clients','dashboard'),click:function(){openWirelessDetail(entry);}},badge):E('span',{class:'hd-badge'+(entry.up?'':' hd-down')},badge);
    refs.wirelessList.appendChild(E('div',{class:'hd-wifi'+(entry.up?'':' hd-wifi-off')},[
     E('div',{class:'hd-wifi-text'},[E('span',{class:'hd-wifi-ssid',tabindex:'0',title:ssid+' · '+meta},ssid),E('span',{class:'hd-wifi-meta'},[meta,security].filter(Boolean).join(' · '))]),
-    E('span',{class:'hd-badge'+(entry.up?'':' hd-down')},badge)
+    badgeNode
    ]));
   });
  }
@@ -680,6 +872,8 @@ function renderPublicIPv4(){
  function syncStatus(){ if(wideStatus)statusDetails.open=wideStatus.matches; }
  if(wideStatus){ if(wideStatus.addEventListener)wideStatus.addEventListener('change',syncStatus); else if(wideStatus.addListener)wideStatus.addListener(syncStatus); }
  syncStatus();
+ var portHeading=E('h3',{},_('Physical interfaces','dashboard'));
+ var portBack=E('button',{type:'button',class:'hd-back',hidden:'',title:_('Back','dashboard'),'aria-label':_('Back','dashboard'),click:function(){closePortDetail();}},backArrow());
  var root=E('div',{class:'hd'},[
  E('section',{class:'hd-card hd-status-card'},[statusDetails]),
  E('div',{class:'hd-grid hd-vitals'},[tile('cpu',_('CPU usage','dashboard'),'cpu'),tile('mem',_('Memory usage','dashboard'),'mem'),tile('connections',_('Connections','dashboard'),'connections'),diskCard('disk',true),diskCard('extra0',false)]),
@@ -691,14 +885,14 @@ function renderPublicIPv4(){
     E('div',{class:'hd-legend'},[E('span',{class:'hd-gray'},['↑ '+_('Up','dashboard')+' ',field('upLegend','','—')]),E('span',{class:'hd-blue'},['↓ '+_('Down','dashboard')+' ',field('downLegend','','—')])])])
   ]),big,E('div',{class:'hd-axis'},[field('start','',_('Sampling started','dashboard')),field('end','',_('Now','dashboard'))])]),
  E('div',{class:'hd-side-cards'},[
-  E('section',{class:'hd-card hd-ports-card'},[E('div',{class:'hd-card-head'},[E('div',{class:'hd-card-title'},[metricIcon('ports'),E('h3',{},_('Physical interfaces','dashboard'))]),field('portCount','hd-label')]),field('ports','hd-ports',_('Loading ports','dashboard'))]),
+  E('section',{class:'hd-card hd-ports-card'},[E('div',{class:'hd-card-head'},[E('div',{class:'hd-card-title'},[portBack,metricIcon('ports'),portHeading]),field('portCount','hd-label')]),field('ports','hd-ports',_('Loading ports','dashboard'))]),
   wirelessCard
  ]),dockerCard]),
  ]);
  root.appendChild(copyNotice);
  var style=E('link',{rel:'stylesheet',href:L.resource('dashboard/dashboard.css')+'?v='+encodeURIComponent(VERSION)});root.prepend(style);
  function update(d){
- updateDocker(d[11]);updateWireless(d[13]);
+ updateDocker(d[11]);updateWireless(d[13]);refreshWirelessDetail();
  latest=d;syncSelection(d[0],d[1]);var devices=d[0],ifs=d[1],info=d[2],dev=devices[selected],now=Date.now();
  var traffic=d[10],flowNow=traffic&&traffic.now||now;
  var rawFlow=traffic&&traffic.device===selected&&Array.isArray(traffic.samples)?traffic.samples:[];
@@ -746,24 +940,7 @@ function renderPublicIPv4(){
  yaxis.replaceChildren();for(var level=0;level<=scale.ticks;level++)yaxis.appendChild(E('span',{style:'top:'+((10+level*165/scale.ticks)/180*100)+'%'},Number((scale.step*(scale.ticks-level)).toPrecision(12))+' '+scale.unit));
  markTrafficPeak(canvas,drawFlow,scale.ceiling,chartSpan);hoverCeiling=scale.ceiling;renderHover();text(refs.start,clock((flow.length?flow[flow.length-1].t:flowNow)-chartSpan));text(refs.end,clock(flow.length?flow[flow.length-1].t:flowNow));text(refs.sent,bytes(dev&&dev.stats&&dev.stats.tx_bytes));text(refs.received,bytes(dev&&dev.stats&&dev.stats.rx_bytes));
  var names=sortPorts(d[9]||[],devices,ifs);
- var portKey=JSON.stringify([d[12],names.map(function(n){var link=(devices[n]||{}).link||{};return [n,link.carrier,link.speed,deviceNetworks(n,devices,ifs)];})]);
- if(portKey!==portSignature){
-  portSignature=portKey;if(portNameObserver)portNameObserver.disconnect();
- text(refs.portCount,(names.length===1?_('%s device','dashboard'):_('%s devices','dashboard')).format(names.length));refs.ports.replaceChildren();
- names.forEach(function(n){
-  var link=(devices[n]||{}).link||{},members=deviceNetworks(n,devices,ifs),up=link.carrier===true,known=typeof link.carrier==='boolean';
-  refs.ports.appendChild(E('div',{class:'hd-port'+(known&&!up?' hd-port-offline':'')},[
-   E('div',{class:'hd-port-heading'},[
-    portIcon(up),
-    E('div',{class:'hd-sub hd-port-summary',tabindex:'0','aria-label':n+(members.length?' '+members.join(', '):'')},[
-     E('span',{class:'hd-container-name-text'},[E('span',{class:'hd-port-name'},n),E('span',{class:'hd-network-tags'},networkBadges(members,d[12]))])
-    ]),
-    E('span',{class:'hd-badge'+(up?'':' hd-down')},up&&link.speed>0?linkRate(link.speed):up?_('Unknown','dashboard'):known?_('No link','dashboard'):_('Unknown','dashboard'))
-   ])
-  ]));
- });if(!names.length)text(refs.ports,_('No native port information found','dashboard'));
-  if(portNameObserver)refs.ports.querySelectorAll('.hd-port-summary').forEach(function(label){portNameObserver.observe(label);});
- }
+ updatePorts(names,devices,ifs,d[12]);
 
  var networks=deviceNetworks(selected,devices,ifs),related=ifs.filter(function(i){return networks.includes(i.interface);});var dns=[];related.forEach(function(i){dns=dns.concat(i['dns-server']||[]);});dns=dns.filter(Boolean);var dnsLabel='';if(!dns.length){dns=d[5].split('\n').filter(function(l){return /^\s*nameserver\s/.test(l);}).map(function(l){return l.trim().split(/\s+/)[1];}).filter(Boolean);dnsLabel=dns.length?' '+_('(system resolver)','dashboard'):'';}
  updateAddresses('ipv4',dev,deviceAddresses(selected,devices,ifs,4));updateAddresses('ipv6',dev,deviceAddresses(selected,devices,ifs,6));text(refs.dns,dns.length?Array.from(new Set(dns)).join(', ')+dnsLabel:_('Unavailable','dashboard'));renderPublicIPv4();
