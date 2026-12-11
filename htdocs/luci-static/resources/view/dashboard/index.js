@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.3.2'; // @dashboard-version
+var VERSION='1.3.3'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -351,7 +351,7 @@ return view.extend({
    segment.style.background='linear-gradient(to right,'+heatColor(i*5)+' 0 '+fill+'%,var(--hd-meter-empty) '+fill+'% 100%)';
   });
   var label=valid?_('User (including nice): %s; system (including interrupts): %s; steal: %s','dashboard').format(parts.user.toFixed(1)+' %',parts.system.toFixed(1)+' %',parts.steal.toFixed(1)+' %'):_('Collecting CPU statistics','dashboard');
-  refs.cpuMeter.setAttribute('aria-label',label);refs.cpuMeter.title=label;
+  refs.cpuMeter.setAttribute('aria-label',label);
  }
  function updateTemperatureMeter(value){
   var valid=Number.isFinite(value);
@@ -416,11 +416,17 @@ return view.extend({
     label,field(key+'Used','hd-disk-used'),field(key+'Free','hd-sub'),field(key+'Total','hd-sub')])])]);
   return refs[key+'Card'];
  }
+ function diskGradient(percent){
+  var bands=[[60,'var(--hd-heat-1)'],[75,'var(--hd-heat-3)'],[85,'var(--hd-heat-4)'],[95,'var(--hd-heat-5)'],[100,'var(--hd-heat-6)']],stops=[],last=0;
+  bands.forEach(function(band){var end=Math.min(percent,band[0]);if(end>last){stops.push(band[1]+' '+last+'%',band[1]+' '+end+'%');last=end;}});
+  stops.push('var(--hd-line) '+last+'%','var(--hd-line) 100%');
+  return 'conic-gradient('+stops.join(',')+')';
+ }
  function updateDisk(key,disk,label) {
   var total=disk&&disk.total,used=disk&&disk.used,free=disk&&disk.free;
   var valid=Number.isFinite(total)&&total>0&&Number.isFinite(used)&&used>=0;
   var percent=valid?Math.max(0,Math.min(100,used/total*100)):null,ring=refs[key+'Ring'];
-  ring.style.setProperty('--disk-used',(percent||0)+'%');ring.classList.toggle('hd-disk-unknown',!valid);
+  ring.style.setProperty('--disk-fill',diskGradient(valid?percent:0));
   ring.setAttribute('aria-label',valid?_('%s: %s used, %s of %s','dashboard').format(label,percent.toFixed(1)+' %',bytes(used),bytes(total)):_('%s: capacity unavailable','dashboard').format(label));
   text(refs[key+'Percent'],valid?percent.toFixed(1)+' %':'—');text(refs[key+'Mount'],label);refs[key+'Mount'].title=label;
   text(refs[key+'Used'],valid?_('Used %s','dashboard').format(bytes(used)):_('Capacity unavailable','dashboard'));text(refs[key+'Free'],valid&&Number.isFinite(free)?_('Free %s','dashboard').format(bytes(free)):_('Free —','dashboard'));text(refs[key+'Total'],valid?_('Total %s','dashboard').format(bytes(total)):_('Total —','dashboard'));
