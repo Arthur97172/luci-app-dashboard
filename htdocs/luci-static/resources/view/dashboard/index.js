@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.3.1'; // @dashboard-version
+var VERSION='1.3.2'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -340,20 +340,23 @@ return view.extend({
   refs[key+'Meter']=E('div',{class:'hd-resource-meter',role:'img','aria-label':_('Collecting samples','dashboard')},refs[key+'Segments']);
   return E('div',{class:'hd-meter-row'},refs[key+'Meter']);
  }
+ function heatColor(at){
+  return at<25?'var(--hd-heat-1)':at<50?'var(--hd-heat-2)':at<65?'var(--hd-heat-3)':at<80?'var(--hd-heat-4)':at<90?'var(--hd-heat-5)':'var(--hd-heat-6)';
+ }
  function updateCpuMeter(sample){
   var parts=sample.cpuParts,valid=parts&&['user','system','steal'].every(function(k){return Number.isFinite(parts[k])&&parts[k]>=0;});
-  var ends=valid?[parts.user,parts.user+parts.system,parts.user+parts.system+parts.steal]:[0,0,0];
+  var used=valid?parts.user+parts.system+parts.steal:0;
   refs.cpuSegments.forEach(function(segment,i){
-   var stops=ends.map(function(end){return Math.max(0,Math.min(100,(end-i*5)*20));});
-   segment.style.background='linear-gradient(to right,var(--hd-cpu-user) 0 '+stops[0]+'%,var(--hd-cpu-system) '+stops[0]+'% '+stops[1]+'%,var(--hd-cpu-steal) '+stops[1]+'% '+stops[2]+'%,var(--hd-meter-empty) '+stops[2]+'% 100%)';
+   var fill=Math.max(0,Math.min(100,(used-i*5)*20));
+   segment.style.background='linear-gradient(to right,'+heatColor(i*5)+' 0 '+fill+'%,var(--hd-meter-empty) '+fill+'% 100%)';
   });
   var label=valid?_('User (including nice): %s; system (including interrupts): %s; steal: %s','dashboard').format(parts.user.toFixed(1)+' %',parts.system.toFixed(1)+' %',parts.steal.toFixed(1)+' %'):_('Collecting CPU statistics','dashboard');
-  refs.cpuMeter.setAttribute('aria-label',label);
+  refs.cpuMeter.setAttribute('aria-label',label);refs.cpuMeter.title=label;
  }
  function updateTemperatureMeter(value){
   var valid=Number.isFinite(value);
   var percent=valid?Math.max(0,Math.min(100,value)):0;
-  var color=value>=75?'var(--hd-alert)':value>=60?'var(--hd-cpu-steal)':'var(--hd-cpu-user)';
+  var color=value>=75?'var(--hd-heat-5)':value>=60?'var(--hd-heat-3)':'var(--hd-heat-1)';
   refs.temperatureSegments.forEach(function(segment,i){
    var fill=Math.max(0,Math.min(100,(percent-i*5)*20));
    segment.style.background='linear-gradient(to right,'+color+' 0 '+fill+'%,var(--hd-meter-empty) '+fill+'% 100%)';
