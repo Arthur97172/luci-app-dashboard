@@ -17,8 +17,9 @@
  --hd-tooltip: var(--background-color-high, var(--surface-raised, #fff));
  --hd-meter-empty: #e9edf3;
  --hd-cpu-user: #32d263;
- --hd-cpu-system: #ff5965;
+ --hd-cpu-system: #438bff;
  --hd-cpu-steal: #f2d52e;
+ --hd-alert: #ff5965;
  --hd-memory-used: #32d263;
  --hd-memory-cache: #f2d52e;
  --hd-memory-buffer: #438bff;
@@ -56,8 +57,9 @@
  --hd-tooltip: var(--background-color-high, var(--surface-raised, #141820));
  --hd-meter-empty: #2b3039;
  --hd-cpu-user: #60bb70;
- --hd-cpu-system: #ed6b73;
+ --hd-cpu-system: #3e81ed;
  --hd-cpu-steal: #cbbc46;
+ --hd-alert: #ed6b73;
  --hd-memory-used: #60bb70;
  --hd-memory-cache: #cbbc46;
  --hd-memory-buffer: #3e81ed;
