@@ -104,7 +104,7 @@
 .hd .hd-unit { font-size: 13px; color: var(--hd-muted); margin-left: 6px; letter-spacing: 0; }
 .hd .hd-detail { padding: 6px var(--hd-card-space) 0; color: var(--hd-muted); font-size: 11px; min-height: 23px; }
 .hd .hd-detail:empty { min-height: 18px; }
-.hd .hd-tile-foot { display: flex; justify-content: space-between; gap: 8px; padding: 14px var(--hd-card-space) 0; color: var(--hd-muted); font-size: 10px; }
+.hd .hd-tile-foot { display: flex; justify-content: space-between; gap: 8px; padding: 14px var(--hd-card-space) var(--hd-card-space); color: var(--hd-muted); font-size: 10px; }
 .hd .hd-metric-card { display: flex; flex-direction: column; }
 .hd .hd-metric-card > .hd-tile-foot { margin-top: auto; }
 .hd svg { display: block; width: 100%; height: 100%; overflow: hidden; }
@@ -373,7 +373,7 @@
  .hd .hd-tile-head { padding: 8px 10px 0; gap: 7px; font-size: 12px; }
  .hd .hd-value { padding: 4px 10px 0; font-size: clamp(28px, 2.2vw, 36px); line-height: 1.1; }
  .hd .hd-detail { padding: 3px 10px 0; font-size: 11px; }
- .hd .hd-tile-foot { padding: 4px 10px 0; gap: 4px; }
+ .hd .hd-tile-foot { padding: 4px 10px 10px; gap: 4px; }
  .hd .hd-vitals { grid-template-columns: repeat(var(--hd-card-count, 5), minmax(0, 1fr)); gap: 8px; }
  .hd .hd-middle { margin-top: 0; }
  .hd .hd-card-head { padding: 10px 16px 0; gap: 8px; }
