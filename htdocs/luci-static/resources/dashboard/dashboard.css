@@ -208,7 +208,7 @@
 .hd .hd-port-summary:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; }
 .hd .hd-port-name { display: inline-block; margin-right: 6px; vertical-align: middle; color: var(--hd-text); }
 .hd .hd-port-offline .hd-port-name { color: var(--hd-muted); }
-.hd .hd-badge { flex-shrink: 0; margin-left: auto; padding: 3px 8px; border: 1px solid var(--hd-success-line); border-radius: 5px; background: var(--hd-success-bg); color: var(--hd-success); font-size: 10px; white-space: nowrap; }
+.hd .hd-badge { flex-shrink: 0; margin-left: auto; height: auto; padding: 3px 8px; border: 1px solid var(--hd-success-line); border-radius: 5px; background: var(--hd-success-bg); color: var(--hd-success); font-size: 10px; line-height: 1.5; white-space: nowrap; }
 .hd .hd-badge.hd-down { border-color: var(--hd-line); background: var(--hd-control); color: var(--hd-muted); }
 .hd .hd-network-tags, .hd .hd-network-tag-group { display: inline-flex; gap: 4px; vertical-align: middle; }
 .hd .hd-network-tag { display: inline-block; padding: 0 5px; line-height: 18px; border: 1px solid rgb(var(--zone-color-rgb)); border-radius: 4px; color: #20252b; font-size: 10px; white-space: nowrap; }

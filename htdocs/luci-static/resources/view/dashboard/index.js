@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.3.9'; // @dashboard-version
+var VERSION='1.4.0'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -505,7 +505,7 @@ function applyPublicIPv4(address){
  publicIPv4State=signature;
  var host=refs.wanipv4;if(!host)return;
  host.replaceChildren();host.classList.add('hd-address-list');
- if(!address){text(host,'N/A');return;}
+ if(!address){text(host,_('Unavailable','dashboard'));return;}
  host.appendChild(E('button',{type:'button',class:'hd-copy-address','aria-label':_('Copy IP address %s','dashboard').format(address),click:function(event){copyAddress(address,event.currentTarget);}},address));
 }
 function refreshPublicIPv4(){
