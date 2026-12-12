@@ -151,7 +151,7 @@
 .hd .hd-network-addresses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, 1fr); gap: 16px; align-self: stretch; align-content: center; }
 .hd .hd-network-addresses > div { min-width: 0; }
 .hd .hd-address-heading { display: flex; align-items: center; gap: 8px; }
-.hd .hd-address-toggle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
+.hd .hd-address-toggle { height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
 .hd .hd-address-toggle:hover .hd-label { color: var(--hd-blue); }
 .hd .hd-address-toggle:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; border-radius: 2px; }
 .hd .hd-address-toggle[aria-pressed="true"] .hd-label { color: var(--hd-muted); }
@@ -305,6 +305,12 @@
  .hd .hd-strip > .hd-network-addresses { grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-strip > .hd-control { grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-control-actions { max-width: 420px; }
+}
+/* Narrow desktops: the five-column strip leaves the addresses too cramped, so give them their own row. */
+@media (min-width: 1101px) and (max-width: 1499px) {
+ .hd .hd-strip { grid-template-columns: minmax(140px, .8fr) minmax(150px, .8fr) minmax(0, 1.7fr) minmax(180px, .95fr); gap: 14px; }
+ .hd .hd-strip > .hd-control { grid-row: 1; grid-column: 4; }
+ .hd .hd-strip > .hd-network-addresses { grid-row: 2; grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
 }
 @media (min-width: 701px) and (max-width: 1100px) {
  .hd .hd-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }

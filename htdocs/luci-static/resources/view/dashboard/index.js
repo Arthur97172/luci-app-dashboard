@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.3.6'; // @dashboard-version
+var VERSION='1.3.7'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -985,7 +985,7 @@ function updatePorts(names,devices,ifs,zones){
  var networks=deviceNetworks(selected,devices,ifs),related=ifs.filter(function(i){return networks.includes(i.interface);});var dns=[];related.forEach(function(i){dns=dns.concat(i['dns-server']||[]);});dns=dns.filter(Boolean);var dnsLabel='';if(!dns.length){dns=d[5].split('\n').filter(function(l){return /^\s*nameserver\s/.test(l);}).map(function(l){return l.trim().split(/\s+/)[1];}).filter(Boolean);dnsLabel=dns.length?' '+_('(system resolver)','dashboard'):'';}
  updateAddresses('ipv4',dev,deviceAddresses(selected,devices,ifs,4));updateAddresses('ipv6',dev,deviceAddresses(selected,devices,ifs,6));text(refs.dns,dns.length?Array.from(new Set(dns)).join(', ')+dnsLabel:_('Unavailable','dashboard'));renderPublicIPv4();
  var sec=info.uptime||0,uptimeText=sec>=86400?_('%sd %sh %sm','dashboard').format(Math.floor(sec/86400),Math.floor(sec%86400/3600),Math.floor(sec%3600/60)):_('%sh %sm','dashboard').format(Math.floor(sec/3600),Math.floor(sec%3600/60));
- text(refs.uptime,uptimeText);var board=d[3]||{},model=typeof board.model==='string'?board.model.replace(/\s*\([^)]*\)\s*$/,'').trim():'';text(refs.model,model||_('Unavailable','dashboard'));refs.model.title=board.model||model;var state=connectionState(dev);text(refs.connection,state.label);refs.connection.className='hd-stat hd-connection-status hd-status-'+state.kind;text(glance,uptimeText+' · '+state.label);
+ text(refs.uptime,uptimeText);var board=d[3]||{},model=typeof board.model==='string'?board.model.replace(/\s*\([^)]*\)\s*$/,'').trim():'';text(refs.model,model||_('Unavailable','dashboard'));refs.model.title=board.model||model;var state=connectionState(dev);text(refs.connection,state.label);refs.connection.className='hd-stat hd-connection-status hd-status-'+state.kind;text(glance,state.label);
  }
  select.addEventListener('change',function(){choice=select.value;try{if(choice)localStorage.setItem('dashboard.device',choice);else localStorage.removeItem('dashboard.device');}catch(e){}hideHover();update(latest);loadTraffic(latest,choice,trafficWindow).then(update);});
  big.addEventListener('pointermove',function(e){
