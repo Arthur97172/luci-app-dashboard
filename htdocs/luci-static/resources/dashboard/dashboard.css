@@ -116,7 +116,7 @@
 .hd .hd-status-chevron { display: inline-flex; color: var(--hd-muted); transition: transform .2s ease; }
 .hd .hd-strip {
  display: grid;
- grid-template-columns: minmax(120px, .85fr) minmax(145px, .62fr) minmax(210px, 1.1fr) minmax(0, 2.55fr) minmax(170px, .95fr);
+ grid-template-columns: minmax(110px, .8fr) minmax(110px, .8fr) minmax(110px, .8fr) minmax(150px, 1.3fr) minmax(0, 2.45fr) minmax(130px, .85fr);
  align-items: center;
  gap: 18px;
  padding: 14px 18px;
@@ -129,6 +129,8 @@
 .hd .hd-model .hd-stat { flex: none; max-width: 100%; margin-top: 0; font-size: 13px; font-weight: 550; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hd .hd-uptime { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
 .hd .hd-uptime .hd-stat { flex: none; font-size: 17px; margin-top: 0; }
+.hd .hd-kernel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; text-align: center; }
+.hd .hd-kernel .hd-stat { flex: none; max-width: 100%; margin-top: 0; font-size: 15px; font-weight: 550; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hd .hd-control { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; text-align: center; }
 .hd .hd-control-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
 .hd .hd-control-btn { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 30px; padding: 5px 10px; border: 1px solid var(--hd-line); border-radius: 7px; background: var(--hd-control); color: var(--hd-text); box-shadow: none; font-size: 12px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: border-color .15s ease, color .15s ease; }
@@ -148,9 +150,10 @@
 .hd .hd-status-enabled { color: var(--hd-error); }
 .hd .hd-status-disconnected { color: var(--hd-error); }
 .hd .hd-status-unavailable { color: var(--hd-muted); }
-.hd .hd-network-addresses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, 1fr); gap: 16px; align-self: stretch; align-content: center; }
+.hd .hd-network-addresses { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr) minmax(0, 1.02fr) minmax(0, 1.08fr); gap: 12px; align-self: stretch; align-content: center; }
 .hd .hd-network-addresses > div { min-width: 0; }
 .hd .hd-address-heading { display: flex; align-items: center; gap: 8px; }
+.hd .hd-address-heading .hd-label { white-space: nowrap; }
 .hd .hd-address-toggle { display: inline-flex; align-items: center; gap: 8px; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
 .hd .hd-address-more { display: none; align-items: center; padding: 0 5px; border-radius: 8px; background: var(--hd-control); color: var(--hd-muted); font-size: 10px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .hd .hd-address-toggle:hover .hd-label { color: var(--hd-blue); }
@@ -302,15 +305,17 @@
  .hd .hd-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .hd .hd-middle { grid-template-columns: 1fr; }
  .hd .hd-side-cards > .hd-card { flex: 0 0 auto; }
- .hd .hd-strip { grid-template-columns: minmax(125px, .85fr) minmax(110px, .6fr) minmax(0, 1.4fr); gap: 16px; }
+ .hd .hd-strip { grid-template-columns: repeat(3, minmax(100px, .9fr)) minmax(0, 1.3fr); gap: 16px; }
+ .hd .hd-network-addresses { grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+ .hd .hd-address-list { max-height: 78px; }
  .hd .hd-strip > .hd-network-addresses { grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-strip > .hd-control { grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-control-actions { max-width: 420px; }
 }
 /* Narrow desktops: the five-column strip leaves the addresses too cramped, so give them their own row. */
 @media (min-width: 1101px) and (max-width: 1499px) {
- .hd .hd-strip { grid-template-columns: minmax(140px, .8fr) minmax(150px, .8fr) minmax(0, 1.7fr) minmax(180px, .95fr); gap: 14px; }
- .hd .hd-strip > .hd-control { grid-row: 1; grid-column: 4; }
+ .hd .hd-strip { grid-template-columns: repeat(3, minmax(110px, 1fr)) minmax(140px, 1.4fr) minmax(150px, .95fr); gap: 14px; }
+ .hd .hd-strip > .hd-control { grid-row: 1; grid-column: 5; }
  .hd .hd-strip > .hd-network-addresses { grid-row: 2; grid-column: 1 / -1; padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
 }
 /* Wide strip: the address columns are narrow, so show one primary address per family on a single line and fold the rest into a +N chip. */
@@ -326,6 +331,11 @@
  .hd .hd-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
  .hd .hd-middle.hd-with-docker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .hd .hd-with-docker .hd-flow-card { grid-column: 1 / -1; }
+}
+/* Small tablets: keep the three equal-width stats on one line. */
+@media (max-width: 900px) {
+ .hd .hd-model .hd-stat { font-size: 11px; }
+ .hd .hd-uptime .hd-stat { font-size: 13px; }
 }
 
 /* Responsive: phone */
@@ -344,6 +354,7 @@
  .hd .hd-value { font-size: 27px; }
  .hd .hd-chart { height: 190px; }
  .hd .hd-strip { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
+ .hd .hd-strip > .hd-kernel { padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-strip > .hd-uptime { padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-strip > .hd-connection { padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }
  .hd .hd-strip > .hd-control { padding: var(--hd-card-space) 0 0; border-left: 0; border-top: 1px solid var(--hd-line); }

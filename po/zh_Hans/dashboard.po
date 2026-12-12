@@ -204,6 +204,10 @@ msgid "IP address copied"
 msgstr "IP 地址已复制"
 
 msgctxt "dashboard"
+msgid "Kernel version"
+msgstr "内核版本"
+
+msgctxt "dashboard"
 msgid "Limit %s · Used %s"
 msgstr "上限 %s · 占用 %s"
 
@@ -373,7 +377,7 @@ msgstr "系统状态"
 
 msgctxt "dashboard"
 msgid "System uptime"
-msgstr "系统运行时间"
+msgstr "运行时间"
 
 msgctxt "dashboard"
 msgid "Temperature"

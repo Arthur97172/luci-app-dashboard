@@ -202,6 +202,10 @@ msgid "IP address copied"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Kernel version"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Limit %s · Used %s"
 msgstr ""
 
