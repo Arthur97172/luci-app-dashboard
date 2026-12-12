@@ -85,6 +85,14 @@ msgid "Ad-hoc"
 msgstr "Ad-hoc"
 
 msgctxt "dashboard"
+msgid "Add shortcut"
+msgstr "添加快捷方式"
+
+msgctxt "dashboard"
+msgid "Added"
+msgstr "已添加"
+
+msgctxt "dashboard"
 msgid "Auto · %s"
 msgstr "自动 · %s"
 
@@ -144,6 +152,10 @@ msgctxt "dashboard"
 msgid "Created"
 msgstr "未启动"
 
+msgctxt "dashboard"
+msgid "Delete %s"
+msgstr "删除 %s"
+
 msgid "Dashboard"
 msgstr "首页"
 
@@ -190,6 +202,10 @@ msgstr "下载"
 msgctxt "dashboard"
 msgid "Error"
 msgstr "异常"
+
+msgctxt "dashboard"
+msgid "Failed to save shortcuts."
+msgstr "快捷方式保存失败。"
 
 msgctxt "dashboard"
 msgid "Free %s"
@@ -248,6 +264,10 @@ msgid "Physical interfaces"
 msgstr "物理接口"
 
 msgctxt "dashboard"
+msgid "Plugin shortcuts"
+msgstr "插件快捷方式"
+
+msgctxt "dashboard"
 msgid "Network traffic"
 msgstr "网络流量"
 
@@ -264,8 +284,16 @@ msgid "No link"
 msgstr "无链路"
 
 msgctxt "dashboard"
+msgid "No matching plugins"
+msgstr "未找到匹配的插件"
+
+msgctxt "dashboard"
 msgid "No native port information found"
 msgstr "未发现原生端口信息"
+
+msgctxt "dashboard"
+msgid "No shortcuts yet. Add an installed LuCI plugin for one-click access."
+msgstr "还没有快捷方式，添加已安装的 LuCI 插件即可一键直达。"
 
 msgctxt "dashboard"
 msgid "Not assigned"
@@ -278,6 +306,10 @@ msgstr "未运行"
 msgctxt "dashboard"
 msgid "Open"
 msgstr "开放"
+
+msgctxt "dashboard"
+msgid "Open %s"
+msgstr "打开 %s"
 
 msgctxt "dashboard"
 msgid "Now"
@@ -340,6 +372,14 @@ msgid "Removing"
 msgstr "删除中"
 
 msgctxt "dashboard"
+msgid "Replace %s"
+msgstr "替换 %s"
+
+msgctxt "dashboard"
+msgid "Replace shortcut"
+msgstr "替换快捷方式"
+
+msgctxt "dashboard"
 msgid "Restarting"
 msgstr "重启中"
 
@@ -358,6 +398,10 @@ msgstr "采样中"
 msgctxt "dashboard"
 msgid "Sampling started"
 msgstr "开始采样"
+
+msgctxt "dashboard"
+msgid "Search plugins"
+msgstr "搜索插件"
 
 msgctxt "dashboard"
 msgid "Selected device unavailable"

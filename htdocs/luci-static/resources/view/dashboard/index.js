@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.4.1'; // @dashboard-version
+var VERSION='1.5.0'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -937,6 +937,204 @@ function updatePorts(names,devices,ifs,zones){
  syncStatus();
  var portHeading=E('h3',{},_('Physical interfaces','dashboard'));
  var portBack=E('button',{type:'button',class:'hd-back',hidden:'',title:_('Back','dashboard'),'aria-label':_('Back','dashboard'),click:function(){closePortDetail();}},backArrow());
+ var SHORTCUT_FILE='/etc/dashboard-shortcuts.json',SHORTCUT_MAX=10,SHORTCUT_COLLAPSED_KEY='dashboard.shortcuts.collapsed';
+ var GEAR_PATH='M18.37 9.36L20.96 9.93L20.96 14.07L18.37 14.64L19.8 16.88L16.88 19.8L14.64 18.37L14.07 20.96L9.93 20.96L9.36 18.37L7.12 19.8L4.2 16.88L5.63 14.64L3.04 14.07L3.04 9.93L5.63 9.36L4.2 7.12L7.12 4.2L9.36 5.63L9.93 3.04L14.07 3.04L14.64 5.63L16.88 4.2L19.8 7.12Z';
+ function toolIcon(paths){
+  var icon=svg('svg',{viewBox:'0 0 24 24',width:12,height:12,fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  paths.forEach(function(path){icon.appendChild(svg('path',{d:path}));});
+  return icon;
+ }
+ function plusIcon(){return toolIcon(['M12 5v14M5 12h14']);}
+ function pencilIcon(){return toolIcon(['M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z','M13.5 6.5l3 3']);}
+ function trashIcon(){return toolIcon(['M4 7h16','M9 7V5h6v2','M6.5 7l1 13h9l1-13','M10 11v5','M14 11v5']);}
+ function shortcutIcon(href){
+  var path=String(href||'').toLowerCase();
+  var icon=svg('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  function add(tag,attrs){icon.appendChild(svg(tag,attrs));}
+  if(path.indexOf('/dashboard')>=0){
+   add('path',{d:'M4.5 15.5a7.5 7.5 0 1 1 15 0'});
+   add('path',{d:'M12 15.5l3.6-4.4'});
+   add('circle',{cx:12,cy:15.5,r:1.1,fill:'currentColor',stroke:'none'});
+  }else if(/log/.test(path)){
+   add('path',{d:'M8 6h12M8 12h12M8 18h12'});
+   add('circle',{cx:4,cy:6,r:1,fill:'currentColor',stroke:'none'});
+   add('circle',{cx:4,cy:12,r:1,fill:'currentColor',stroke:'none'});
+   add('circle',{cx:4,cy:18,r:1,fill:'currentColor',stroke:'none'});
+  }else if(/firewall|nftables/.test(path)){
+   add('path',{d:'M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6Z'});
+  }else if(/wireless|wifi/.test(path)){
+   add('path',{d:'M3.2 8.8a14.5 14.5 0 0 1 17.6 0'});
+   add('path',{d:'M6.2 12.4a9.6 9.6 0 0 1 11.6 0'});
+   add('path',{d:'M9.1 16a5 5 0 0 1 5.8 0'});
+   add('circle',{cx:12,cy:19.1,r:1.2,fill:'currentColor',stroke:'none'});
+  }else if(/dns/.test(path)){
+   add('rect',{x:4,y:4,width:16,height:7,rx:1.5});
+   add('rect',{x:4,y:13,width:16,height:7,rx:1.5});
+   add('path',{d:'M7.5 7.5h.01M7.5 16.5h.01'});
+  }else if(/terminal|ttyd/.test(path)){
+   add('rect',{x:3.5,y:4.5,width:17,height:15,rx:2});
+   add('path',{d:'M7.5 9.5 10.5 12.5 7.5 15.5'});
+   add('path',{d:'M13 15.5h4'});
+  }else if(/package|plugin/.test(path)){
+   add('path',{d:'M12 3 20 7.5v9L12 21 4 16.5v-9Z'});
+   add('path',{d:'M4 7.5l8 4.5 8-4.5'});
+   add('path',{d:'M12 12v9'});
+  }else if(/\/status/.test(path)){
+   add('path',{d:'M3 12h4l2.5-6 4 12 2.5-6H21'});
+  }else if(/\/network/.test(path)){
+   add('circle',{cx:12,cy:12,r:9});
+   add('ellipse',{cx:12,cy:12,rx:4,ry:9});
+   add('path',{d:'M3 12h18M5 7h14M5 17h14'});
+  }else if(/\/system/.test(path)){
+   add('path',{d:GEAR_PATH});
+   add('circle',{cx:12,cy:12,r:3.1});
+  }else{
+   add('path',{d:'M9 3v4M15 3v4'});
+   add('path',{d:'M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0Z'});
+   add('path',{d:'M12 16v5'});
+  }
+  return icon;
+ }
+ var shortcutState={items:[],loaded:false};
+ var shortcutsCount=E('span',{class:'hd-label'});
+ var shortcutsList=E('div',{class:'hd-shortcut-list'});
+ var shortcutsBody=E('div',{class:'hd-shortcuts-body'},[shortcutsList]);
+ var shortcutsCollapsed=false;
+ try{shortcutsCollapsed=localStorage.getItem(SHORTCUT_COLLAPSED_KEY)==='1';}catch(e){}
+ var shortcutsChevron=svg('svg',{viewBox:'0 0 24 24',width:14,height:14,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+ shortcutsChevron.appendChild(svg('path',{d:'m6 9 6 6 6-6'}));
+ var shortcutsToggle=E('button',{type:'button',class:'hd-shortcuts-toggle',title:_('Show or hide','dashboard'),click:function(){setShortcutsCollapsed(!shortcutsCollapsed);}},[shortcutsChevron]);
+ var shortcutsAdd=E('button',{type:'button',class:'hd-shortcuts-add',click:function(){openShortcutPicker(null);}},[plusIcon(),E('span',{},_('Add shortcut','dashboard'))]);
+ var shortcutsCard=E('section',{class:'hd-card hd-shortcuts-card'},[
+  E('div',{class:'hd-card-head hd-shortcuts-head'},[
+   E('div',{class:'hd-card-title'},[E('span',{class:'hd-icon hd-icon-shortcuts'},shortcutIcon('/cgi-bin/luci/admin/services/')),E('h3',{},_('Plugin shortcuts','dashboard')),shortcutsCount]),
+   E('div',{class:'hd-shortcuts-actions'},[shortcutsAdd,shortcutsToggle])
+  ]),
+  shortcutsBody
+ ]);
+ function setShortcutsCollapsed(collapsed){
+  shortcutsCollapsed=!!collapsed;
+  shortcutsBody.hidden=shortcutsCollapsed;
+  shortcutsToggle.setAttribute('aria-expanded',shortcutsCollapsed?'false':'true');
+  try{localStorage.setItem(SHORTCUT_COLLAPSED_KEY,shortcutsCollapsed?'1':'0');}catch(e){}
+ }
+ function normalizeShortcuts(data){
+  var raw=data&&Array.isArray(data.shortcuts)?data.shortcuts:[],out=[],seen={};
+  raw.forEach(function(item){
+   if(!item||typeof item.href!=='string'||!/^\/cgi-bin\/luci\/[A-Za-z0-9_.\/-]+$/.test(item.href)||item.href.indexOf('..')>=0)return;
+   if(seen[item.href]||out.length>=SHORTCUT_MAX)return;
+   var label=typeof item.label==='string'?item.label.replace(/\s+/g,' ').trim():'';
+   if(!label)label=item.href.replace(/\/$/,'').split('/').pop()||item.href;
+   seen[item.href]=true;out.push({href:item.href,label:label.slice(0,60)});
+  });
+  return out;
+ }
+ function saveShortcuts(items){
+  return fs.write(SHORTCUT_FILE,JSON.stringify({shortcuts:items},null,2)+'\n',420);
+ }
+ function renderShortcuts(){
+  shortcutsList.replaceChildren();
+  var items=shortcutState.items;
+  text(shortcutsCount,items.length+'/'+SHORTCUT_MAX);
+  shortcutsAdd.disabled=items.length>=SHORTCUT_MAX;
+  if(!shortcutState.loaded)return;
+  if(!items.length){
+   shortcutsList.appendChild(E('div',{class:'hd-shortcut-empty'},_('No shortcuts yet. Add an installed LuCI plugin for one-click access.','dashboard')));
+   return;
+  }
+  items.forEach(function(item,index){shortcutsList.appendChild(shortcutTile(item,index));});
+  if(items.length<SHORTCUT_MAX)shortcutsList.appendChild(shortcutAddTile());
+ }
+ function shortcutTile(item,index){
+  var tile=E('button',{type:'button',class:'hd-shortcut-tile',title:item.label,'aria-label':_('Open %s','dashboard').format(item.label),click:function(){location.href=item.href;}},[
+   E('span',{class:'hd-shortcut-icon'},shortcutIcon(item.href)),
+   E('span',{class:'hd-shortcut-label'},item.label)
+  ]);
+  return E('div',{class:'hd-shortcut'},[
+   tile,
+   E('div',{class:'hd-shortcut-tools'},[
+    E('button',{type:'button',class:'hd-shortcut-tool',title:_('Replace %s','dashboard').format(item.label),'aria-label':_('Replace %s','dashboard').format(item.label),click:function(event){event.stopPropagation();openShortcutPicker(index);}},pencilIcon()),
+    E('button',{type:'button',class:'hd-shortcut-tool hd-shortcut-remove',title:_('Delete %s','dashboard').format(item.label),'aria-label':_('Delete %s','dashboard').format(item.label),click:function(event){event.stopPropagation();applyShortcuts(shortcutState.items.filter(function(_,i){return i!==index;}));}},trashIcon())
+   ])
+  ]);
+ }
+ function shortcutAddTile(){
+  return E('button',{type:'button',class:'hd-shortcut-add',click:function(){openShortcutPicker(null);}},[
+   E('span',{class:'hd-shortcut-icon'},plusIcon()),
+   E('span',{class:'hd-shortcut-label'},_('Add shortcut','dashboard'))
+  ]);
+ }
+ function applyShortcuts(next){
+  var previous=shortcutState.items.slice();
+  shortcutState.items=next;renderShortcuts();
+  saveShortcuts(next).catch(function(){
+   shortcutState.items=previous;renderShortcuts();
+   ui.addNotification(null,E('p',{},_('Failed to save shortcuts.','dashboard')),'error');
+  });
+ }
+ function installedPlugins(){
+  var root=document.getElementById('mainmenu')||document;
+  var links=[].slice.call(root.querySelectorAll('a[href*="/cgi-bin/luci/"]')),seen={},out=[];
+  links.forEach(function(anchor){
+   var href=anchor.getAttribute('href')||'';
+   if(!/^\/cgi-bin\/luci\/[A-Za-z0-9_.\/-]+$/.test(href)||href.indexOf('..')>=0)return;
+   if(href==='/cgi-bin/luci/admin'||href==='/cgi-bin/luci/admin/dashboard'||/\/(logout|reboot|poweroff)$/.test(href))return;
+   if(seen[href])return;
+   var label=(anchor.textContent||'').replace(/\s+/g,' ').trim();
+   if(!label)return;
+   seen[href]=true;out.push({href:href,label:label});
+  });
+  return out;
+ }
+ function openShortcutPicker(replaceIndex){
+  var plugins=installedPlugins(),used={};
+  shortcutState.items.forEach(function(item,index){if(index!==replaceIndex)used[item.href]=true;});
+  var search=E('input',{type:'text',class:'cbi-input-text hd-plugin-search',placeholder:_('Search plugins','dashboard'),'aria-label':_('Search plugins','dashboard')});
+  var list=E('div',{class:'hd-plugin-list'});
+  function choose(plugin){
+   var next=shortcutState.items.slice();
+   if(replaceIndex==null){if(next.length>=SHORTCUT_MAX)return;next.push(plugin);}
+   else next[replaceIndex]=plugin;
+   ui.hideModal();
+   applyShortcuts(next);
+  }
+  function renderList(){
+   var query=(search.value||'').trim().toLowerCase(),shown=0;
+   list.replaceChildren();
+   plugins.forEach(function(plugin){
+    if(query&&plugin.label.toLowerCase().indexOf(query)<0&&plugin.href.toLowerCase().indexOf(query)<0)return;
+    var added=!!used[plugin.href];
+    shown++;
+    var row=E('button',{type:'button',class:'hd-plugin'+(added?' hd-plugin-used':''),click:function(){if(!added)choose(plugin);}},[
+     E('span',{class:'hd-plugin-icon'},shortcutIcon(plugin.href)),
+     E('span',{class:'hd-plugin-text'},[E('span',{class:'hd-plugin-label'},plugin.label),E('span',{class:'hd-plugin-path'},plugin.href.replace('/cgi-bin/luci/',''))]),
+     added?E('span',{class:'hd-plugin-badge'},_('Added','dashboard')):''
+    ]);
+    if(added)row.disabled=true;
+    list.appendChild(row);
+   });
+   if(!shown)list.appendChild(E('div',{class:'hd-plugin-empty'},_('No matching plugins','dashboard')));
+  }
+  search.addEventListener('input',renderList);
+  ui.showModal(replaceIndex==null?_('Add shortcut','dashboard'):_('Replace shortcut','dashboard'),[
+   search,list,
+   E('div',{class:'right'},[E('button',{class:'cbi-button',click:ui.hideModal},_('Cancel','dashboard'))])
+  ]);
+  renderList();
+  setTimeout(function(){try{search.focus();}catch(e){}},0);
+ }
+ function loadShortcuts(){
+  L.resolveDefault(fs.read(SHORTCUT_FILE),'').then(function(raw){
+   var data={};try{data=JSON.parse(raw||'{}');}catch(e){data={};}
+   shortcutState.items=normalizeShortcuts(data);
+  }).then(function(){
+   shortcutState.loaded=true;renderShortcuts();
+  });
+ }
+ setShortcutsCollapsed(shortcutsCollapsed);
+ renderShortcuts();
+ loadShortcuts();
+
  var root=E('div',{class:'hd'},[
  E('section',{class:'hd-card hd-status-card'},[statusDetails]),
  E('div',{class:'hd-grid hd-vitals'},[tile('cpu',_('CPU usage','dashboard'),'cpu'),tile('mem',_('Memory usage','dashboard'),'mem'),tile('connections',_('Connections','dashboard'),'connections'),diskCard('disk',true),diskCard('extra0',false)]),
@@ -951,6 +1149,7 @@ function updatePorts(names,devices,ifs,zones){
   E('section',{class:'hd-card hd-ports-card'},[E('div',{class:'hd-card-head'},[E('div',{class:'hd-card-title'},[portBack,metricIcon('ports'),portHeading]),field('portCount','hd-label')]),field('ports','hd-ports',_('Loading ports','dashboard'))]),
   wirelessCard
  ]),dockerCard]),
+ shortcutsCard,
  ]);
  root.appendChild(copyNotice);
  var style=E('link',{rel:'stylesheet',href:L.resource('dashboard/dashboard.css')+'?v='+encodeURIComponent(VERSION)});root.prepend(style);

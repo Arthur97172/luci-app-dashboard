@@ -83,6 +83,14 @@ msgid "Ad-hoc"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Add shortcut"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Added"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Auto · %s"
 msgstr ""
 
@@ -142,6 +150,10 @@ msgctxt "dashboard"
 msgid "Created"
 msgstr ""
 
+msgctxt "dashboard"
+msgid "Delete %s"
+msgstr ""
+
 msgid "Dashboard"
 msgstr ""
 
@@ -187,6 +199,10 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Error"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Failed to save shortcuts."
 msgstr ""
 
 msgctxt "dashboard"
@@ -250,6 +266,10 @@ msgid "Network traffic"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Plugin shortcuts"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "No containers"
 msgstr ""
 
@@ -262,7 +282,15 @@ msgid "No link"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "No matching plugins"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "No native port information found"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "No shortcuts yet. Add an installed LuCI plugin for one-click access."
 msgstr ""
 
 msgctxt "dashboard"
@@ -275,6 +303,10 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Open"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Open %s"
 msgstr ""
 
 msgctxt "dashboard"
@@ -338,6 +370,14 @@ msgid "Removing"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Replace %s"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Replace shortcut"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Restarting"
 msgstr ""
 
@@ -355,6 +395,10 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Sampling started"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Search plugins"
 msgstr ""
 
 msgctxt "dashboard"
