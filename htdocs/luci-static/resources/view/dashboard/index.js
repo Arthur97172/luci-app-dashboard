@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.3.7'; // @dashboard-version
+var VERSION='1.3.8'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -477,15 +477,26 @@ return view.extend({
  }
  var addressState={};
  function updateAddresses(key,device,addresses){
-  var previous=addressState[key]||{},host=refs[key];
+  var previous=addressState[key]||{},host=refs[key],cell=addressCells[key];
   var signature=JSON.stringify([selected,!!device,addresses]);if(signature===previous.signature)return;
   var scrollTop=previous.device===selected?host.scrollTop:0;
   addressState[key]={signature:signature,device:selected};host.replaceChildren();
   host.classList.add('hd-address-list');
   if(!addresses.length)text(host,device?_('Not assigned','dashboard'):_('Device unavailable','dashboard'));
-  addresses.forEach(function(entry){
-   host.appendChild(E('div',{},[entry.networks.length?entry.networks.join(', ')+' · ':'',E('button',{type:'button',class:'hd-copy-address','aria-label':_('Copy IP address %s','dashboard').format(entry.address),click:function(event){copyAddress(entry.address,event.currentTarget);}},entry.address)]));
+  addresses.forEach(function(entry,index){
+   var tag=entry.networks.length?entry.networks.join(', ')+' · ':'',label=tag+entry.address;
+   host.appendChild(E('div',{class:index?'hd-address-extra':'',title:label},[
+    tag?E('span',{class:'hd-address-net'},tag):'',
+    E('button',{type:'button',class:'hd-copy-address',title:label,'aria-label':_('Copy IP address %s','dashboard').format(entry.address),click:function(event){copyAddress(entry.address,event.currentTarget);}},entry.address)
+   ]));
   });
+  if(cell){
+   var hiddenCount=Math.max(addresses.length-1,0);
+   cell.more.hidden=!hiddenCount;
+   cell.more.textContent=hiddenCount?'+'+hiddenCount:'';
+   if(hiddenCount)cell.more.title=addresses.slice(1).map(function(entry){return (entry.networks.length?entry.networks.join(', ')+' · ':'')+entry.address;}).join('\n');
+   else cell.more.removeAttribute('title');
+  }
   host.scrollTop=scrollTop;
  }
 var publicIPv4=null,publicIPv4Pending=null,publicIPv4Fetched=0,publicIPv4State='';
@@ -892,9 +903,10 @@ function updatePorts(names,devices,ifs,zones){
  }
  function addressCell(key,icon,label,value){
   var mask=E('div',{class:'hd-address hd-address-mask',hidden:''},'********');
-  var button=E('button',{type:'button',class:'hd-address-heading hd-address-toggle',title:_('Show or hide','dashboard'),'aria-pressed':'false',click:function(){setAddressHidden(key,!hiddenAddresses[key]);}},[statusIcon(icon),E('span',{class:'hd-label'},label)]);
-  addressCells[key]={value:value,mask:mask,button:button};
-  return E('div',{},[button,value,mask]);
+  var button=E('button',{type:'button',class:'hd-address-toggle',title:_('Show or hide','dashboard'),'aria-pressed':'false',click:function(){setAddressHidden(key,!hiddenAddresses[key]);}},[statusIcon(icon),E('span',{class:'hd-label'},label)]);
+  var more=E('span',{class:'hd-address-more',hidden:''});
+  addressCells[key]={value:value,mask:mask,button:button,more:more};
+  return E('div',{},[E('div',{class:'hd-address-heading'},[button,more]),value,mask]);
  }
  var statusDetails=E('details',{class:'hd-status',open:''},[
   E('summary',{class:'hd-status-summary'},[statusIcon('status'),E('span',{class:'hd-status-title'},_('System status','dashboard')),glance,E('span',{class:'hd-status-chevron','aria-hidden':'true'},chevron)]),
