@@ -564,3 +564,7 @@ msgstr ""
 msgctxt "dashboard"
 msgid "Show or hide"
 msgstr ""
+
+msgctxt "dashboard"
+msgid "More addresses"
+msgstr ""

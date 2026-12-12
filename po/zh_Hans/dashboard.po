@@ -566,3 +566,7 @@ msgstr "设备型号"
 msgctxt "dashboard"
 msgid "Show or hide"
 msgstr "显示或隐藏"
+
+msgctxt "dashboard"
+msgid "More addresses"
+msgstr "更多地址"

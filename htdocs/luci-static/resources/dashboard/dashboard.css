@@ -155,7 +155,10 @@
 .hd .hd-address-heading { display: flex; align-items: center; gap: 8px; }
 .hd .hd-address-heading .hd-label { white-space: nowrap; }
 .hd .hd-address-toggle { display: inline-flex; align-items: center; gap: 8px; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
-.hd .hd-address-more { display: none; align-items: center; padding: 0 5px; border-radius: 8px; background: var(--hd-control); color: var(--hd-muted); font-size: 10px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.hd .hd-address-more { display: none; align-items: center; height: auto; min-height: 0; padding: 0 5px; border: 0; border-radius: 8px; background: var(--hd-control); box-shadow: none; color: var(--hd-muted); font: inherit; font-size: 10px; line-height: 16px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.hd .hd-address-more:hover { color: var(--hd-text); }
+.hd .hd-address-more:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; }
+.hd .hd-address-more[aria-expanded="true"] { background: var(--hd-card); color: var(--hd-text); box-shadow: 0 1px 2px #0004; }
 .hd .hd-address-toggle:hover .hd-label { color: var(--hd-blue); }
 .hd .hd-address-toggle:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; border-radius: 2px; }
 .hd .hd-address-toggle[aria-pressed="true"] .hd-label { color: var(--hd-muted); }
@@ -335,6 +338,10 @@
 .hd .hd-copy-address { all: unset; display: inline; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .hd .hd-copy-address:hover { color: var(--hd-blue); }
 .hd .hd-copy-address:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; border-radius: 2px; }
+.hd .hd-address-menu { position: fixed; top: 0; left: 0; z-index: 999; min-width: 140px; max-width: min(340px, calc(100vw - 16px)); max-height: 240px; padding: 4px; border: 1px solid var(--hd-line); border-radius: 8px; background: var(--hd-card); box-shadow: 0 8px 28px #0005; overflow-y: auto; scrollbar-width: thin; }
+.hd .hd-address-menu[hidden] { display: none; }
+.hd .hd-address-menu-item { display: block; width: 100%; height: auto; min-height: 0; padding: 6px 9px; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--hd-text); font: inherit; font-size: 11px; line-height: 1.6; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.hd .hd-address-menu-item:hover, .hd .hd-address-menu-item:focus-visible { background: var(--hd-control); outline: none; }
 .hd .hd-copy-notice { position: fixed; top: 0; left: 0; z-index: 1000; max-width: calc(100vw - 32px); padding: 5px 9px; border: 1px solid var(--hd-line); border-radius: 6px; background: var(--hd-tooltip); color: var(--hd-text); font-size: 12px; box-shadow: 0 4px 16px #0003; pointer-events: none; }
 .hd .hd-copy-notice[hidden] { display: none; }
 .hd-copy-input { position: fixed; top: 0; left: -9999px; opacity: 0; }

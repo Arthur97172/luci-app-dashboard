@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.5.4'; // @dashboard-version
+var VERSION='1.5.5'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -456,6 +456,40 @@ return view.extend({
   if(!empty)updateDisk('extra0',disk,disk?disk.mount:_('Mount information unavailable','dashboard'));
  }
  var copyNotice=E('div',{class:'hd-copy-notice',role:'status','aria-live':'polite',hidden:''}),copyTimer;
+ var addressMoreMenu=E('div',{class:'hd-address-menu',role:'menu',hidden:''}),addressMoreKey=null,addressMoreAnchor=null;
+ function closeAddressMore(){
+  if(addressMoreMenu.hidden)return;
+  addressMoreMenu.hidden=true;
+  if(addressMoreKey&&addressCells[addressMoreKey])addressCells[addressMoreKey].more.setAttribute('aria-expanded','false');
+  if(addressMoreAnchor&&addressMoreMenu.contains(document.activeElement))addressMoreAnchor.focus({preventScroll:true});
+  addressMoreKey=null;addressMoreAnchor=null;
+ }
+ function openAddressMore(key,anchor){
+  var cell=addressCells[key],hidden=cell&&Array.isArray(cell.addresses)?cell.addresses.slice(1):[];
+  if(!hidden.length)return;
+  closeAddressMore();addressMoreMenu.replaceChildren();
+  hidden.forEach(function(entry){
+   var tag=entry.networks.length?entry.networks.join(', ')+' · ':'',label=tag+entry.address;
+   addressMoreMenu.appendChild(E('button',{type:'button',class:'hd-address-menu-item',role:'menuitem',title:label,'aria-label':_('Copy IP address %s','dashboard').format(entry.address),click:function(event){copyAddress(entry.address,event.currentTarget);closeAddressMore();}},label));
+  });
+  addressMoreKey=key;addressMoreAnchor=anchor;addressMoreMenu.hidden=false;anchor.setAttribute('aria-expanded','true');
+  var box=anchor.getBoundingClientRect(),menu=addressMoreMenu.getBoundingClientRect();
+  addressMoreMenu.style.left=Math.max(8,Math.min(box.left,window.innerWidth-menu.width-8))+'px';
+  addressMoreMenu.style.top=(box.bottom+6+menu.height<=window.innerHeight-8?box.bottom+6:Math.max(8,box.top-menu.height-6))+'px';
+  var first=addressMoreMenu.firstElementChild;if(first)first.focus({preventScroll:true});
+ }
+ function toggleAddressMore(key,anchor){
+  if(!addressMoreMenu.hidden&&addressMoreKey===key){closeAddressMore();return;}
+  openAddressMore(key,anchor);
+ }
+ document.addEventListener('pointerdown',function(event){
+  if(addressMoreMenu.hidden)return;
+  if(addressMoreMenu.contains(event.target)||(event.target.closest&&event.target.closest('.hd-address-more')))return;
+  closeAddressMore();
+ },true);
+ document.addEventListener('keydown',function(event){if(event.key==='Escape')closeAddressMore();});
+ window.addEventListener('scroll',function(event){if(addressMoreMenu.hidden||event.target===addressMoreMenu)return;closeAddressMore();},true);
+ window.addEventListener('resize',closeAddressMore);
  function copyAddress(address,anchor){
   function fallback(){
    var focus=document.activeElement,input=E('textarea',{class:'hd-copy-input',readonly:'',tabindex:'-1'});
@@ -479,8 +513,9 @@ return view.extend({
  function updateAddresses(key,device,addresses){
   var previous=addressState[key]||{},host=refs[key],cell=addressCells[key];
   var signature=JSON.stringify([selected,!!device,addresses]);if(signature===previous.signature)return;
+  if(addressMoreKey===key)closeAddressMore();
   var scrollTop=previous.device===selected?host.scrollTop:0;
-  addressState[key]={signature:signature,device:selected};host.replaceChildren();
+  addressState[key]={signature:signature,device:selected};if(cell)cell.addresses=addresses;host.replaceChildren();
   host.classList.add('hd-address-list');
   if(!addresses.length)text(host,device?_('Not assigned','dashboard'):_('Device unavailable','dashboard'));
   addresses.forEach(function(entry,index){
@@ -908,7 +943,7 @@ function updatePorts(names,devices,ifs,zones){
  function addressCell(key,icon,label,value){
   var mask=E('div',{class:'hd-address hd-address-mask',hidden:''},'********');
   var button=E('button',{type:'button',class:'hd-address-toggle',title:_('Show or hide','dashboard'),'aria-pressed':'false',click:function(){setAddressHidden(key,!hiddenAddresses[key]);}},[statusIcon(icon),E('span',{class:'hd-label'},label)]);
-  var more=E('span',{class:'hd-address-more',hidden:''});
+  var more=E('button',{type:'button',class:'hd-address-more',hidden:'','aria-haspopup':'true','aria-expanded':'false','aria-label':_('More addresses','dashboard'),click:function(event){event.preventDefault();event.stopPropagation();toggleAddressMore(key,event.currentTarget);}});
   addressCells[key]={value:value,mask:mask,button:button,more:more};
   return E('div',{},[E('div',{class:'hd-address-heading'},[button,more]),value,mask]);
  }
@@ -1221,7 +1256,7 @@ function updatePorts(names,devices,ifs,zones){
  ]),dockerCard]),
  shortcutsCard,
  ]);
- root.appendChild(copyNotice);
+ root.appendChild(copyNotice);root.appendChild(addressMoreMenu);
  var style=E('link',{rel:'stylesheet',href:L.resource('dashboard/dashboard.css')+'?v='+encodeURIComponent(VERSION)});root.prepend(style);
  function update(d){
  updateDocker(d[11]);updateWireless(d[13]);refreshWirelessDetail();
