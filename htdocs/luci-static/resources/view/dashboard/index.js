@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.5.3'; // @dashboard-version
+var VERSION='1.5.4'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -564,8 +564,8 @@ function renderPublicIPv4(){
    icon.appendChild(svg('circle',{cx:16.5,cy:5.5,r:1.3}));
   }
   else if(kind==='kernel'){
-   icon.appendChild(svg('path',{d:'M18.37 9.36L20.96 9.93L20.96 14.07L18.37 14.64L19.8 16.88L16.88 19.8L14.64 18.37L14.07 20.96L9.93 20.96L9.36 18.37L7.12 19.8L4.2 16.88L5.63 14.64L3.04 14.07L3.04 9.93L5.63 9.36L4.2 7.12L7.12 4.2L9.36 5.63L9.93 3.04L14.07 3.04L14.64 5.63L16.88 4.2L19.8 7.12Z'}));
-   icon.appendChild(svg('circle',{cx:12,cy:12,r:3.1}));
+   icon.appendChild(svg('path',{d:'M12 3.2 19.6 7.6V16.4L12 20.8 4.4 16.4V7.6Z'}));
+   icon.appendChild(svg('circle',{cx:12,cy:12,r:2.8}));
   }
   else{
    icon.appendChild(svg('circle',{cx:12,cy:12,r:9}));
