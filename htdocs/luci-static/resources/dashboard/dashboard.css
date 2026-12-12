@@ -251,15 +251,24 @@
 .hd .hd-shortcuts-add:disabled { opacity: .45; cursor: not-allowed; }
 .hd .hd-shortcuts-add:disabled:hover { border-color: var(--hd-line); color: var(--hd-text); }
 .hd .hd-shortcuts-add svg { width: 13px; height: 13px; }
+.hd .hd-shortcuts-lock { display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0; border: 1px solid var(--hd-line); border-radius: 6px; background: var(--hd-control); color: var(--hd-muted); box-shadow: none; cursor: pointer; }
+.hd .hd-shortcuts-lock:hover { border-color: var(--hd-blue); color: var(--hd-blue); }
+.hd .hd-shortcuts-lock.is-locked { border-color: var(--hd-blue); background: rgba(52, 121, 237, .12); color: var(--hd-blue); }
 .hd .hd-shortcuts-toggle { display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0; border: 1px solid var(--hd-line); border-radius: 6px; background: var(--hd-control); color: var(--hd-muted); box-shadow: none; cursor: pointer; }
 .hd .hd-shortcuts-toggle svg { transition: transform .2s ease; }
 .hd .hd-shortcuts-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .hd .hd-shortcuts-toggle:hover { border-color: var(--hd-blue); color: var(--hd-blue); }
 .hd .hd-shortcuts-body { padding: 8px var(--hd-card-space) var(--hd-card-space); }
 .hd .hd-shortcuts-body[hidden] { display: none; }
-.hd .hd-shortcut-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.hd .hd-shortcut { position: relative; }
-.hd .hd-shortcut-tile, .hd .hd-shortcut-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 92px; height: 76px; min-height: 0; padding: 8px 6px; border: 1px solid var(--hd-line); border-radius: 9px; background: var(--hd-card); color: var(--hd-text); box-shadow: none; line-height: 1.2; cursor: pointer; }
+.hd .hd-shortcut-scroll { display: flex; align-items: center; gap: 6px; }
+.hd .hd-shortcut-list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; gap: 8px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-behavior: smooth; }
+.hd .hd-shortcut-list::-webkit-scrollbar { display: none; }
+.hd .hd-shortcut-nav { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; min-height: 0; padding: 0; border: 1px solid var(--hd-line); border-radius: 6px; background: var(--hd-control); color: var(--hd-muted); box-shadow: none; cursor: pointer; }
+.hd .hd-shortcut-nav[hidden] { display: none; }
+.hd .hd-shortcut-nav:disabled { opacity: .35; cursor: default; }
+.hd .hd-shortcut-nav:not(:disabled):hover { border-color: var(--hd-blue); color: var(--hd-blue); }
+.hd .hd-shortcut { position: relative; flex: 0 0 auto; }
+.hd .hd-shortcut-tile, .hd .hd-shortcut-add { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 92px; height: 76px; min-height: 0; padding: 8px 6px; border: 1px solid var(--hd-line); border-radius: 9px; background: var(--hd-card); color: var(--hd-text); box-shadow: none; line-height: 1.2; cursor: pointer; }
 .hd .hd-shortcut-tile:hover, .hd .hd-shortcut-add:hover { border-color: var(--hd-blue); }
 .hd .hd-shortcut-add { border-style: dashed; background: transparent; color: var(--hd-muted); }
 .hd .hd-shortcut-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; background: var(--hd-control); color: var(--hd-blue); }
@@ -271,7 +280,7 @@
 .hd .hd-shortcut-tool svg { width: 11px; height: 11px; }
 .hd .hd-shortcut-tool:hover { border-color: var(--hd-blue); color: var(--hd-blue); }
 .hd .hd-shortcut-tool.hd-shortcut-remove:hover { border-color: var(--hd-error); color: var(--hd-error); }
-.hd .hd-shortcut-empty { padding: 10px 2px 4px; color: var(--hd-muted); font-size: 12px; }
+.hd .hd-shortcut-empty { flex: 1 1 auto; min-width: 0; padding: 10px 2px 4px; color: var(--hd-muted); font-size: 12px; }
 @media (hover: none) {
  .hd .hd-shortcut-tools { opacity: 1; pointer-events: auto; }
 }

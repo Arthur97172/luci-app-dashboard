@@ -238,6 +238,10 @@ msgid "Loading ports"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Lock shortcuts"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Memory breakdown unavailable"
 msgstr ""
 
@@ -398,6 +402,14 @@ msgid "Sampling started"
 msgstr ""
 
 msgctxt "dashboard"
+msgid "Scroll left"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Scroll right"
+msgstr ""
+
+msgctxt "dashboard"
 msgid "Search plugins"
 msgstr ""
 
@@ -475,6 +487,10 @@ msgstr ""
 
 msgctxt "dashboard"
 msgid "Unknown state"
+msgstr ""
+
+msgctxt "dashboard"
+msgid "Unlock shortcuts"
 msgstr ""
 
 msgctxt "dashboard"

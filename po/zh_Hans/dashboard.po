@@ -240,6 +240,10 @@ msgid "Loading ports"
 msgstr "正在读取网口"
 
 msgctxt "dashboard"
+msgid "Lock shortcuts"
+msgstr "锁定快捷方式"
+
+msgctxt "dashboard"
 msgid "Memory breakdown unavailable"
 msgstr "内存分类暂不可用"
 
@@ -400,6 +404,14 @@ msgid "Sampling started"
 msgstr "开始采样"
 
 msgctxt "dashboard"
+msgid "Scroll left"
+msgstr "向左滚动"
+
+msgctxt "dashboard"
+msgid "Scroll right"
+msgstr "向右滚动"
+
+msgctxt "dashboard"
 msgid "Search plugins"
 msgstr "搜索插件"
 
@@ -478,6 +490,10 @@ msgstr "未知"
 msgctxt "dashboard"
 msgid "Unknown state"
 msgstr "状态未知"
+
+msgctxt "dashboard"
+msgid "Unlock shortcuts"
+msgstr "解锁快捷方式"
 
 msgctxt "dashboard"
 msgid "Up"

@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.5.0'; // @dashboard-version
+var VERSION='1.5.1'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -937,7 +937,7 @@ function updatePorts(names,devices,ifs,zones){
  syncStatus();
  var portHeading=E('h3',{},_('Physical interfaces','dashboard'));
  var portBack=E('button',{type:'button',class:'hd-back',hidden:'',title:_('Back','dashboard'),'aria-label':_('Back','dashboard'),click:function(){closePortDetail();}},backArrow());
- var SHORTCUT_FILE='/etc/dashboard-shortcuts.json',SHORTCUT_MAX=10,SHORTCUT_COLLAPSED_KEY='dashboard.shortcuts.collapsed';
+ var SHORTCUT_FILE='/etc/dashboard-shortcuts.json',SHORTCUT_MAX=12,SHORTCUT_COLLAPSED_KEY='dashboard.shortcuts.collapsed';
  var GEAR_PATH='M18.37 9.36L20.96 9.93L20.96 14.07L18.37 14.64L19.8 16.88L16.88 19.8L14.64 18.37L14.07 20.96L9.93 20.96L9.36 18.37L7.12 19.8L4.2 16.88L5.63 14.64L3.04 14.07L3.04 9.93L5.63 9.36L4.2 7.12L7.12 4.2L9.36 5.63L9.93 3.04L14.07 3.04L14.64 5.63L16.88 4.2L19.8 7.12Z';
  function toolIcon(paths){
   var icon=svg('svg',{viewBox:'0 0 24 24',width:12,height:12,fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
@@ -947,6 +947,17 @@ function updatePorts(names,devices,ifs,zones){
  function plusIcon(){return toolIcon(['M12 5v14M5 12h14']);}
  function pencilIcon(){return toolIcon(['M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z','M13.5 6.5l3 3']);}
  function trashIcon(){return toolIcon(['M4 7h16','M9 7V5h6v2','M6.5 7l1 13h9l1-13','M10 11v5','M14 11v5']);}
+ function lockIcon(locked){
+  var icon=svg('svg',{viewBox:'0 0 24 24',width:14,height:14,fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  icon.appendChild(svg('rect',{x:5,y:11,width:14,height:9,rx:2}));
+  icon.appendChild(svg('path',{d:locked?'M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11':'M8.5 11V7.5a3.5 3.5 0 0 1 6.7-1.5'}));
+  return icon;
+ }
+ function navIcon(direction){
+  var icon=svg('svg',{viewBox:'0 0 24 24',width:14,height:14,fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  icon.appendChild(svg('path',{d:direction<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}));
+  return icon;
+ }
  function shortcutIcon(href){
   var path=String(href||'').toLowerCase();
   var icon=svg('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
@@ -995,20 +1006,50 @@ function updatePorts(names,devices,ifs,zones){
   }
   return icon;
  }
- var shortcutState={items:[],loaded:false};
+ var shortcutState={items:[],locked:false,loaded:false};
  var shortcutsCount=E('span',{class:'hd-label'});
  var shortcutsList=E('div',{class:'hd-shortcut-list'});
- var shortcutsBody=E('div',{class:'hd-shortcuts-body'},[shortcutsList]);
+ var shortcutNavRaf=0;
+ function shortcutNav(direction){
+  var label=direction<0?_('Scroll left','dashboard'):_('Scroll right','dashboard');
+  var button=E('button',{type:'button',class:'hd-shortcut-nav '+(direction<0?'hd-shortcut-prev':'hd-shortcut-next'),title:label,'aria-label':label,click:function(){shortcutsList.scrollBy({left:direction*Math.max(120,Math.round(shortcutsList.clientWidth*0.8)),behavior:'smooth'});}},[navIcon(direction)]);
+  button.hidden=true;
+  return button;
+ }
+ var shortcutsPrev=shortcutNav(-1),shortcutsNext=shortcutNav(1);
+ var shortcutsScroller=E('div',{class:'hd-shortcut-scroll'},[shortcutsPrev,shortcutsList,shortcutsNext]);
+ var shortcutsBody=E('div',{class:'hd-shortcuts-body'},[shortcutsScroller]);
+ function updateShortcutNavButtons(){
+  if(shortcutsPrev.hidden)return;
+  var max=shortcutsList.scrollWidth-shortcutsList.clientWidth;
+  shortcutsPrev.disabled=shortcutsList.scrollLeft<=1;
+  shortcutsNext.disabled=shortcutsList.scrollLeft>=max-1;
+ }
+ function updateShortcutNav(){
+  var extra=shortcutsPrev.hidden?0:shortcutsPrev.offsetWidth+shortcutsNext.offsetWidth+12;
+  var over=!shortcutsBody.hidden&&shortcutsList.scrollWidth>shortcutsList.clientWidth+extra+1;
+  shortcutsPrev.hidden=!over;
+  shortcutsNext.hidden=!over;
+  if(!over)shortcutsList.scrollLeft=0;
+  updateShortcutNavButtons();
+ }
+ function scheduleShortcutNav(){
+  if(shortcutNavRaf)return;
+  shortcutNavRaf=requestAnimationFrame(function(){shortcutNavRaf=0;updateShortcutNav();});
+ }
+ shortcutsList.addEventListener('scroll',updateShortcutNavButtons);
+ window.addEventListener('resize',scheduleShortcutNav);
  var shortcutsCollapsed=false;
  try{shortcutsCollapsed=localStorage.getItem(SHORTCUT_COLLAPSED_KEY)==='1';}catch(e){}
  var shortcutsChevron=svg('svg',{viewBox:'0 0 24 24',width:14,height:14,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
  shortcutsChevron.appendChild(svg('path',{d:'m6 9 6 6 6-6'}));
  var shortcutsToggle=E('button',{type:'button',class:'hd-shortcuts-toggle',title:_('Show or hide','dashboard'),click:function(){setShortcutsCollapsed(!shortcutsCollapsed);}},[shortcutsChevron]);
  var shortcutsAdd=E('button',{type:'button',class:'hd-shortcuts-add',click:function(){openShortcutPicker(null);}},[plusIcon(),E('span',{},_('Add shortcut','dashboard'))]);
+ var shortcutsLock=E('button',{type:'button',class:'hd-shortcuts-lock',title:_('Lock shortcuts','dashboard'),'aria-label':_('Lock shortcuts','dashboard'),'aria-pressed':'false',click:function(){setShortcutsLocked(!shortcutState.locked);}},[lockIcon(false)]);
  var shortcutsCard=E('section',{class:'hd-card hd-shortcuts-card'},[
   E('div',{class:'hd-card-head hd-shortcuts-head'},[
    E('div',{class:'hd-card-title'},[E('span',{class:'hd-icon hd-icon-shortcuts'},shortcutIcon('/cgi-bin/luci/admin/services/')),E('h3',{},_('Plugin shortcuts','dashboard')),shortcutsCount]),
-   E('div',{class:'hd-shortcuts-actions'},[shortcutsAdd,shortcutsToggle])
+   E('div',{class:'hd-shortcuts-actions'},[shortcutsAdd,shortcutsLock,shortcutsToggle])
   ]),
   shortcutsBody
  ]);
@@ -1017,6 +1058,29 @@ function updatePorts(names,devices,ifs,zones){
   shortcutsBody.hidden=shortcutsCollapsed;
   shortcutsToggle.setAttribute('aria-expanded',shortcutsCollapsed?'false':'true');
   try{localStorage.setItem(SHORTCUT_COLLAPSED_KEY,shortcutsCollapsed?'1':'0');}catch(e){}
+  if(!shortcutsCollapsed)scheduleShortcutNav();
+ }
+ function renderLockState(){
+  shortcutsLock.replaceChildren(lockIcon(shortcutState.locked));
+  shortcutsLock.classList.toggle('is-locked',shortcutState.locked);
+  shortcutsLock.setAttribute('aria-pressed',shortcutState.locked?'true':'false');
+  var label=shortcutState.locked?_('Unlock shortcuts','dashboard'):_('Lock shortcuts','dashboard');
+  shortcutsLock.title=label;
+  shortcutsLock.setAttribute('aria-label',label);
+ }
+ function setShortcutsLocked(locked){
+  locked=!!locked;
+  if(locked===shortcutState.locked)return;
+  var previous=shortcutState.locked;
+  shortcutState.locked=locked;
+  renderLockState();
+  renderShortcuts();
+  saveShortcuts().catch(function(){
+   shortcutState.locked=previous;
+   renderLockState();
+   renderShortcuts();
+   ui.addNotification(null,E('p',{},_('Failed to save shortcuts.','dashboard')),'error');
+  });
  }
  function normalizeShortcuts(data){
   var raw=data&&Array.isArray(data.shortcuts)?data.shortcuts:[],out=[],seen={};
@@ -1029,34 +1093,35 @@ function updatePorts(names,devices,ifs,zones){
   });
   return out;
  }
- function saveShortcuts(items){
-  return fs.write(SHORTCUT_FILE,JSON.stringify({shortcuts:items},null,2)+'\n',420);
+ function saveShortcuts(){
+  return fs.write(SHORTCUT_FILE,JSON.stringify({shortcuts:shortcutState.items,locked:shortcutState.locked},null,2)+'\n',420);
  }
  function renderShortcuts(){
   shortcutsList.replaceChildren();
   var items=shortcutState.items;
   text(shortcutsCount,items.length+'/'+SHORTCUT_MAX);
-  shortcutsAdd.disabled=items.length>=SHORTCUT_MAX;
+  shortcutsAdd.disabled=shortcutState.locked||items.length>=SHORTCUT_MAX;
   if(!shortcutState.loaded)return;
   if(!items.length){
    shortcutsList.appendChild(E('div',{class:'hd-shortcut-empty'},_('No shortcuts yet. Add an installed LuCI plugin for one-click access.','dashboard')));
+   scheduleShortcutNav();
    return;
   }
   items.forEach(function(item,index){shortcutsList.appendChild(shortcutTile(item,index));});
-  if(items.length<SHORTCUT_MAX)shortcutsList.appendChild(shortcutAddTile());
+  if(!shortcutState.locked&&items.length<SHORTCUT_MAX)shortcutsList.appendChild(shortcutAddTile());
+  scheduleShortcutNav();
  }
  function shortcutTile(item,index){
   var tile=E('button',{type:'button',class:'hd-shortcut-tile',title:item.label,'aria-label':_('Open %s','dashboard').format(item.label),click:function(){location.href=item.href;}},[
    E('span',{class:'hd-shortcut-icon'},shortcutIcon(item.href)),
    E('span',{class:'hd-shortcut-label'},item.label)
   ]);
-  return E('div',{class:'hd-shortcut'},[
-   tile,
-   E('div',{class:'hd-shortcut-tools'},[
-    E('button',{type:'button',class:'hd-shortcut-tool',title:_('Replace %s','dashboard').format(item.label),'aria-label':_('Replace %s','dashboard').format(item.label),click:function(event){event.stopPropagation();openShortcutPicker(index);}},pencilIcon()),
-    E('button',{type:'button',class:'hd-shortcut-tool hd-shortcut-remove',title:_('Delete %s','dashboard').format(item.label),'aria-label':_('Delete %s','dashboard').format(item.label),click:function(event){event.stopPropagation();applyShortcuts(shortcutState.items.filter(function(_,i){return i!==index;}));}},trashIcon())
-   ])
-  ]);
+  var children=[tile];
+  if(!shortcutState.locked)children.push(E('div',{class:'hd-shortcut-tools'},[
+   E('button',{type:'button',class:'hd-shortcut-tool',title:_('Replace %s','dashboard').format(item.label),'aria-label':_('Replace %s','dashboard').format(item.label),click:function(event){event.stopPropagation();openShortcutPicker(index);}},pencilIcon()),
+   E('button',{type:'button',class:'hd-shortcut-tool hd-shortcut-remove',title:_('Delete %s','dashboard').format(item.label),'aria-label':_('Delete %s','dashboard').format(item.label),click:function(event){event.stopPropagation();applyShortcuts(shortcutState.items.filter(function(_,i){return i!==index;}));}},trashIcon())
+  ]));
+  return E('div',{class:'hd-shortcut'},children);
  }
  function shortcutAddTile(){
   return E('button',{type:'button',class:'hd-shortcut-add',click:function(){openShortcutPicker(null);}},[
@@ -1065,9 +1130,10 @@ function updatePorts(names,devices,ifs,zones){
   ]);
  }
  function applyShortcuts(next){
+  if(shortcutState.locked)return;
   var previous=shortcutState.items.slice();
   shortcutState.items=next;renderShortcuts();
-  saveShortcuts(next).catch(function(){
+  saveShortcuts().catch(function(){
    shortcutState.items=previous;renderShortcuts();
    ui.addNotification(null,E('p',{},_('Failed to save shortcuts.','dashboard')),'error');
   });
@@ -1087,6 +1153,7 @@ function updatePorts(names,devices,ifs,zones){
   return out;
  }
  function openShortcutPicker(replaceIndex){
+  if(shortcutState.locked)return;
   var plugins=installedPlugins(),used={};
   shortcutState.items.forEach(function(item,index){if(index!==replaceIndex)used[item.href]=true;});
   var search=E('input',{type:'text',class:'cbi-input-text hd-plugin-search',placeholder:_('Search plugins','dashboard'),'aria-label':_('Search plugins','dashboard')});
@@ -1127,11 +1194,13 @@ function updatePorts(names,devices,ifs,zones){
   L.resolveDefault(fs.read(SHORTCUT_FILE),'').then(function(raw){
    var data={};try{data=JSON.parse(raw||'{}');}catch(e){data={};}
    shortcutState.items=normalizeShortcuts(data);
+   shortcutState.locked=!!data.locked;
   }).then(function(){
-   shortcutState.loaded=true;renderShortcuts();
+   shortcutState.loaded=true;renderLockState();renderShortcuts();
   });
  }
  setShortcutsCollapsed(shortcutsCollapsed);
+ renderLockState();
  renderShortcuts();
  loadShortcuts();
 
