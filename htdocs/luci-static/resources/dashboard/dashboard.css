@@ -196,8 +196,8 @@
 
 /* Ports and Docker */
 .hd .hd-ports-card, .hd .hd-docker-card { display: flex; flex-direction: column; min-height: 0; }
-.hd .hd-ports-card > .hd-card-head, .hd .hd-docker-card > .hd-card-head { flex-shrink: 0; height: 56px; min-height: 56px; align-content: flex-start; }
-.hd .hd-ports { flex: 1; min-height: 0; max-height: 360px; padding: 4px var(--hd-card-space) var(--hd-card-space); overflow-y: auto; scrollbar-width: thin; }
+.hd .hd-ports-card > .hd-card-head, .hd .hd-docker-card > .hd-card-head { flex-shrink: 0; height: auto; min-height: 0; padding-bottom: 8px; align-content: flex-start; }
+.hd .hd-ports { flex: 1; min-height: 0; max-height: 360px; padding: 0 var(--hd-card-space) var(--hd-card-space); overflow-y: auto; scrollbar-width: thin; }
 .hd .hd-port { display: flex; align-items: center; height: 48px; min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--hd-line); }
 .hd .hd-port:last-child, .hd .hd-container:last-child { border-bottom: 1px solid transparent; }
 .hd .hd-port-heading { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; }
@@ -229,10 +229,10 @@
 /* Wireless */
 .hd .hd-wireless-card { display: flex; flex-direction: column; min-height: 0; }
 .hd .hd-wireless-card[hidden] { display: none; }
-.hd .hd-wireless-card > .hd-card-head { flex-shrink: 0; height: 56px; min-height: 56px; align-content: flex-start; }
+.hd .hd-wireless-card > .hd-card-head { flex-shrink: 0; height: auto; min-height: 0; padding-bottom: 8px; align-content: flex-start; }
 .hd .hd-card-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .hd .hd-card-title .hd-icon { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 7px; }
-.hd .hd-wireless-list { flex: 1; min-height: 0; max-height: 360px; padding: 4px var(--hd-card-space) var(--hd-card-space); overflow-y: auto; scrollbar-width: thin; }
+.hd .hd-wireless-list { flex: 1; min-height: 0; max-height: 360px; padding: 0 var(--hd-card-space) var(--hd-card-space); overflow-y: auto; scrollbar-width: thin; }
 .hd .hd-wifi { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--hd-line); }
 .hd .hd-wifi:last-child { border-bottom: 1px solid transparent; }
 .hd .hd-wifi-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -481,7 +481,7 @@ body[data-page^="admin-dashboard"] #modal_overlay .hd-plugin-empty { padding: 16
  .hd .hd-disk-used { font-size: 12px; margin-top: 4px; }
  .hd .hd-meter-row { padding: 5px 10px 0; }
  .hd .hd-port-icon { width: 20px; height: 20px; }
- .hd .hd-ports { padding: 4px 16px 12px; }
+ .hd .hd-ports { padding: 0 16px 12px; }
  .hd .hd-port { padding: 10px 0; }
  .hd .hd-flow-heading { flex-wrap: nowrap; gap: 10px; }
  .hd .hd-flow-controls { flex-wrap: nowrap; }
