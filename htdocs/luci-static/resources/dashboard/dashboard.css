@@ -137,7 +137,7 @@
 .hd .hd-control-btn:hover { border-color: var(--hd-blue); color: var(--hd-blue); }
 .hd .hd-control-danger:hover { border-color: var(--hd-error); color: var(--hd-error); }
 .hd .hd-control-btn:focus-visible { outline: 1px solid var(--hd-blue); outline-offset: 2px; }
-.hd .hd-control-meta { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; color: var(--hd-muted); font-size: 10px; line-height: 1.4; font-variant-numeric: tabular-nums; opacity: .85; }
+.hd > .hd-page-version { display: flex; align-items: center; justify-content: center; min-height: 18px; flex-shrink: 0; }
 .hd .hd-connection-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .hd .hd-connection-row .hd-connection-status { flex-shrink: 0; font-size: 14px; margin: 0; white-space: nowrap; }
 .hd .hd-connection-status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; }
@@ -467,6 +467,7 @@ body[data-page^="admin-dashboard"] #modal_overlay .hd-plugin-empty { padding: 16
  .hd > .hd-middle { order: 2; }
  .hd > .hd-shortcuts-card { order: 3; }
  .hd > .hd-status-card { order: 4; }
+ .hd > .hd-page-version { order: 5; justify-content: flex-end; padding-right: 4px; }
  .hd .hd-tile-head { padding: 8px 10px 0; gap: 7px; font-size: 12px; }
  .hd .hd-value { padding: 4px 10px 0; font-size: clamp(28px, 2.2vw, 36px); line-height: 1.1; }
  .hd .hd-tile-foot { padding: 4px 10px 10px; gap: 4px; }

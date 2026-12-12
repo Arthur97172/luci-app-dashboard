@@ -118,7 +118,7 @@ function loadTraffic(data,choice,window){
  return Promise.all([L.resolveDefault(trafficRPC(device,typeof window==='number'?window:TRAFFIC_WINDOW_MS),null),loadDocker(),loadZones(),loadWireless()]).then(function(results){return data.slice(0,10).concat(results);});
 }
 // Generated from Makefile; generate-version.sh refreshes this on build/deploy.
-var VERSION='1.5.5'; // @dashboard-version
+var VERSION='1.5.6'; // @dashboard-version
 var NS='http://www.w3.org/2000/svg', WINDOW_MS=5*60*1000, TRAFFIC_WINDOW_MS=1*60*1000;
 var TRAFFIC_WINDOWS=[[60000,_('1 min','dashboard')],[300000,_('5 min','dashboard')],[600000,_('10 min','dashboard')],[1800000,_('30 min','dashboard')],[3600000,_('1 hour','dashboard')]];
 function savedWindow(){try{var v=parseInt(localStorage.getItem('dashboard.window'),10);if(v===0)v=3600000;return TRAFFIC_WINDOWS.some(function(w){return w[0]===v;})?v:TRAFFIC_WINDOW_MS;}catch(e){return TRAFFIC_WINDOW_MS;}}
@@ -926,9 +926,9 @@ function updatePorts(names,devices,ifs,zones){
   E('div',{class:'hd-control-actions'},[
    E('button',{type:'button',class:'hd-control-btn',click:function(){confirmAction(_('Reboot router','dashboard'),_('Reboot the router? All network connections will be interrupted.','dashboard'),_('Reboot','dashboard'),rebootRouter);}},_('Reboot router','dashboard')),
    E('button',{type:'button',class:'hd-control-btn hd-control-danger',click:function(){confirmAction(_('Power off router','dashboard'),_('Power off the router? The device must be turned on manually afterwards.','dashboard'),_('Power off','dashboard'),powerOffRouter);}},_('Power off router','dashboard'))
-  ]),
-  E('div',{class:'hd-control-meta'},[dashboardVersion])
+  ])
  ]);
+ var pageVersion=E('div',{class:'hd-page-version'},[dashboardVersion]);
  hideThemeFooter();
  var glance=E('span',{class:'hd-status-glance'});
  var chevron=svg('svg',{viewBox:'0 0 24 24',width:16,height:16,style:'width:16px;height:16px',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
@@ -1255,6 +1255,7 @@ function updatePorts(names,devices,ifs,zones){
   wirelessCard
  ]),dockerCard]),
  shortcutsCard,
+ pageVersion,
  ]);
  root.appendChild(copyNotice);root.appendChild(addressMoreMenu);
  var style=E('link',{rel:'stylesheet',href:L.resource('dashboard/dashboard.css')+'?v='+encodeURIComponent(VERSION)});root.prepend(style);
