@@ -243,6 +243,7 @@
 
 /* Plugin shortcuts */
 .hd .hd-shortcuts-card { flex-shrink: 0; }
+.hd .hd-shortcuts-card.is-collapsed .hd-card-head { padding-bottom: 12px; }
 .hd .hd-shortcuts-head { align-items: center; }
 .hd .hd-icon-shortcuts { --hd-icon-color: #8a63d2; }
 .hd .hd-shortcuts-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
